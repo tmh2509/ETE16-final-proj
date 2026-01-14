@@ -1,0 +1,41 @@
+[
+  {
+    "email": "an.mh2514557@sis.hust.edu.vn",
+    "password": "202514557",
+    "role": "member",
+    "name": "Mai Hải An",
+    "mssv": "202514557",
+    "emailNotifications": false
+  },
+  {
+    "email": "Anh.NTD2514559@sis.hust.edu.vn",
+    "password": "202514559",
+    "role": "student",
+    "name": "Nguyễn Trần Đức Anh",
+    "mssv": "202514559",
+    "emailNotifications": false
+  },
+  {
+    "email": "anh.pd2514561@sis.hust.edu.vn",
+    "password": "202514561",
+    "role": "member",
+    "name": "Phan Duy Anh",
+    "mssv": "202514561",
+    "emailNotifications": false
+  },
+  {
+    "email": "tho.nc2514611@sis.hust.edu.vn",
+    "password": "123456",
+    "role": "admin",
+    "name": "Nguyễn Cảnh Thọ",
+    "mssv": "202514611",
+    "emailNotifications": false
+  },
+  {
+    "email": "hang.tm2520971@sis.hust.edu.vn",
+    "password": "202520971",
+    "role": "member",
+    "name": "Trần Minh Hằng",
+    "mssv": "202520971"
+  }
+]

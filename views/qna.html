@@ -1,0 +1,914 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0" />
+<title>Hỏi - Đáp</title>
+
+<style>
+
+/* Post solved style */
+.post-card.solved{
+  border-left:5px solid #22c55e;
+  background:linear-gradient(0deg,#f0fdf4,#ffffff);
+}
+
+/* Solved badge */
+.solved-badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:4px 10px;
+  border-radius:999px;
+  font-size:12px;
+  font-weight:700;
+  color:#166534;
+  background:#dcfce7;
+  margin-left:8px;
+}
+
+.comment{
+  position:relative;
+}
+.comment-actions{
+  position:absolute;
+  right:6px;
+  top:6px;
+  display:none;
+  gap:6px;
+}
+.comment:hover .comment-actions{
+  display:flex;
+}
+
+.comment-btn{
+  font-size:11px;
+  padding:4px 8px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  font-weight:700;
+}
+.comment-btn.accept{ background:#22c55e;color:#fff; }
+.comment-btn.unaccept{ background:#ef4444;color:#fff; }
+.comment-btn.delete{ background:#6b7280;color:#fff; }
+.post-card.mine{
+  border-left:4px solid #4A5AFE;
+  background:linear-gradient(0deg,#f8f9ff,#fff);
+}
+
+.filter-sort{
+  padding:10px 12px;
+  border-radius:10px;
+  border:1px solid #e5e7eb;
+  font-size:14px;
+  background:#fff;
+}
+
+.qna-filters{
+  display:flex;
+  gap:12px;
+  align-items:center;
+  margin:14px 0 18px;
+}
+
+.filter-btn{
+  padding:8px 14px;
+  border-radius:20px;
+  border:1px solid #e5e7eb;
+  background:#fff;
+  cursor:pointer;
+  font-weight:700;
+  font-size:13px;
+}
+
+.filter-btn.active{
+  background:#4A5AFE;
+  color:#fff;
+  border-color:#4A5AFE;
+}
+
+.filter-search{
+  flex:1;
+  padding:10px 14px;
+  border-radius:10px;
+  border:1px solid #e5e7eb;
+  font-size:14px;
+}
+  .comment-time{
+  font-weight:500;
+  font-size:12px;
+  color:#6b7280;
+  margin-left:6px;
+}
+/* ========== GLOBAL & NAVBAR ========== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;background:#f5f7fa;color:#111}
+a{color:inherit;text-decoration:none}
+
+/* NAVBAR (match members/home) */
+.navbar{width:100%;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 40px;box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:1000}
+.nav-left span{font-weight:700;font-size:18px;color:#4A5AFE}
+.nav-menu a{margin:0 14px;text-decoration:none;font-size:15px;color:#333;font-weight:500}
+.nav-menu a.active{color:#4A5AFE;font-weight:700}
+.nav-user{display:flex;align-items:center;gap:10px}
+.nav-user img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+
+/* role badge */
+.user-role-badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;color:#fff}
+.user-role-badge.admin{background:#4A5AFE}
+.user-role-badge.member{background:#888}
+
+/* logout */
+.logout-btn{padding:6px 14px;background:#ff4a4a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600}
+.logout-btn:hover{background:#e63b3b}
+
+/* ========== LAYOUT ========== */
+.container{max-width:820px;margin:24px auto;padding:0 16px}
+.create-post-box{background:#fff;border-radius:12px;padding:16px;margin-bottom:18px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.post-input-wrapper{display:flex;gap:12px;align-items:flex-start}
+.user-avatar{width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:16px;flex-shrink:0}
+.post-input{flex:1;padding:12px 16px;border-radius:24px;font-size:15px;background:#f0f2f5;color:#666;cursor:pointer;border:1px solid #e6e9f2}
+.post-input:hover{background:#eef1f8}
+
+/* ========== POST CARD ========== */
+.post-card{background:#fff;border-radius:12px;padding:16px;margin-bottom:16px;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+.post-header{display:flex;align-items:center;gap:12px;margin-bottom:12px;position:relative}
+.post-info{flex:1}
+.post-author{font-weight:700;font-size:15px;color:#111}
+.post-time{font-size:13px;color:#777}
+.post-content{font-size:15px;color:#222;line-height:1.6;margin-bottom:12px;white-space:pre-wrap;word-break:break-word}
+.post-stats{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:1px solid #eef0f6;margin-top:6px;font-size:14px;color:#666}
+.post-actions{display:flex;gap:8px;margin-top:8px}
+.post-action-btn{flex:1;padding:10px;border-radius:8px;border:none;background:#f7f8fb;color:#333;cursor:pointer;font-weight:700}
+.post-action-btn.liked{background:#e9eefc;color:#3550ff}
+.post-card{
+  transition: transform .12s ease, box-shadow .12s ease;
+}
+.post-card:hover{
+  transform: translateY(-2px);
+  box-shadow: 0 10px 30px rgba(0,0,0,.08);
+}
+
+/* ========== ATTACH GRID ========== */
+.attach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+@media(max-width:900px){.attach-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.attach-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.attach-grid{grid-template-columns:repeat(1,1fr)}}
+.attach-item{background:#fff;border-radius:10px;border:1px solid #eef2ff;padding:6px;min-height:72px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.attach-thumb{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.file-icon{font-size:28px;color:#3550ff}
+
+/* ========== MENU & COMMENTS ========== */
+.post-menu{position:relative}
+.post-menu-btn{background:none;border:none;font-size:20px;cursor:pointer;padding:6px;border-radius:6px}
+.post-menu-dropdown{position:absolute;right:0;top:36px;background:#fff;border-radius:8px;box-shadow:0 8px 30px rgba(0,0,0,.12);min-width:160px;z-index:30}
+.comment{display:flex;gap:8px;margin-bottom:12px}
+.comment-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,#667eea,#764ba2);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:13px;flex-shrink:0}
+.comment-bubble{background:#f2f4fb;border-radius:14px;padding:8px 12px;display:inline-block}
+.comment-author{font-weight:700;font-size:13px;color:#111}
+.comment-text{font-size:14px;color:#222}
+.comment-input-wrapper{display:flex;gap:8px;margin-top:8px;align-items:center}
+.comments-section{
+  margin-top:14px;
+  padding-top:10px;
+  border-top:1px solid #eef0f6;
+}
+.comment-input{flex:1;padding:8px 14px;border:1px solid #e6e9f2;border-radius:18px;background:#fff}
+.send-btn{background:#4A5AFE;color:#fff;border:none;width:36px;height:36px;border-radius:50%;cursor:pointer;font-weight:700}
+
+/* ========== POPUP (modern) ========== */
+.popup-overlay{position:fixed;inset:0;background:rgba(10,12,20,0.55);display:none;align-items:center;justify-content:center;z-index:2200;padding:20px}
+.popup-overlay.active{display:flex}
+.popup-content{width:760px;max-width:100%;background:#ffffff;border-radius:14px;box-shadow:0 30px 80px rgba(11,16,50,0.45);padding:20px 22px;max-height:88vh;overflow:auto;transition:transform .18s,opacity .18s}
+@media(max-width:820px){.popup-content{width:96%;padding:16px}}
+.popup-header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.popup-title{font-size:20px;font-weight:800;color:#0b1432}
+.btn-close{background:none;border:none;font-size:20px;color:#666;width:40px;height:40px;border-radius:8px;cursor:pointer}
+.btn-close:hover{background:#f2f4fb;color:#222}
+
+/* form */
+.form-label{display:block;font-weight:700;margin-bottom:8px;color:#1a1a1a}
+.input-text, textarea{width:100%;padding:12px 14px;border-radius:10px;border:1px solid #e6e9f2;font-size:14px;background:#fbfdff;color:#1a1a1a;transition:box-shadow .12s,border-color .12s}
+.input-text:focus,textarea:focus{outline:none;border-color:#4058ff;box-shadow:0 8px 28px rgba(64,88,255,0.12)}
+textarea{min-height:160px;resize:vertical;line-height:1.6}
+.char-counter{font-size:12px;color:#666;margin-top:6px;text-align:right}
+
+/* file dropzone improved */
+.file-dropzone{position:relative;border-radius:10px;padding:16px;border:2px dashed rgba(64,88,255,0.28);background:linear-gradient(180deg,#fbfdff 0%,#f6f8ff 100%);text-align:center;color:#4058ff;font-weight:700;cursor:pointer;transition:box-shadow .12s,border-color .12s,transform .08s}
+.file-dropzone.dragover{border-color:#3550ff;box-shadow:0 8px 30px rgba(53,80,255,0.12);transform:translateY(-2px)}
+.file-dropzone input[type=file]{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;cursor:pointer}
+
+/* file list */
+.file-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.file-item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:10px;padding:8px;border:1px solid #eef2ff;box-shadow:0 6px 18px rgba(12,20,60,0.03)}
+.file-thumb{width:72px;height:48px;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#f5f7ff;flex-shrink:0}
+.file-thumb img,.file-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+.file-info{flex:1;min-width:0}
+.file-name{font-weight:700;font-size:14px;color:#0b142b;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-meta-row{display:flex;gap:8px;align-items:center;margin-top:6px;color:#6b7280;font-size:12px}
+.remove-file{background:#fff;border:1px solid #ffdede;color:#ff4a4a;padding:6px 10px;border-radius:8px;cursor:pointer;font-weight:700}
+.remove-file:hover{background:#ff4a4a;color:#fff;border-color:#ff4a4a}
+
+/* file summary & actions */
+.file-summary{font-size:13px;color:#374151;margin-top:10px;text-align:right}
+.popup-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:14px}
+.btn-primary{background:#4058ff;color:#fff;padding:10px 18px;border-radius:10px;border:none;font-weight:800;cursor:pointer;box-shadow:0 8px 30px rgba(64,88,255,0.12)}
+.btn-primary:disabled{opacity:.55;cursor:not-allowed;box-shadow:none}
+.btn-secondary{background:#f3f4f6;color:#111;padding:10px 16px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+
+/* attach modal */
+.attach-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999;padding:20px}
+.attach-modal.active{display:flex}
+.attach-modal .card{width:90%;max-width:1100px;max-height:90vh;overflow:auto;background:#fff;border-radius:12px;padding:16px;box-shadow:0 30px 60px rgba(0,0,0,0.3)}
+.attach-modal .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.attach-modal .modal-body{display:flex;gap:12px}
+.attach-modal .preview-area{flex:1;display:flex;align-items:center;justify-content:center;min-height:300px}
+.attach-modal .preview-area img,.attach-modal .preview-area video,.attach-modal .preview-area iframe{max-width:100%;max-height:75vh;border-radius:8px}
+.attach-modal .meta-panel{width:320px;max-width:30%}
+@media(max-width:900px){.attach-modal .modal-body{flex-direction:column}.attach-modal .meta-panel{width:100%}}
+
+/* responsive */
+@media(max-width:720px){.container{padding:12px}.attach-grid{grid-template-columns:repeat(2,1fr)}}
+:focus{outline:3px solid rgba(74,90,254,0.18);outline-offset:2px}
+
+.comment.accepted{
+  border:2px solid #22c55e;
+  background:#f0fdf4;
+}
+.accepted-badge{
+  font-size:12px;
+  font-weight:700;
+  color:#16a34a;
+  margin-left:6px;
+}
+.accept-btn{
+  background:#22c55e;
+  color:white;
+  border:none;
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:12px;
+  cursor:pointer;
+  margin-left:8px;
+}
+
+.unaccept-btn{
+  background:#ef4444;
+  color:white;
+  border:none;
+  border-radius:8px;
+  padding:6px 10px;
+  font-size:12px;
+  cursor:pointer;
+  margin-left:8px;
+}
+
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-left"><span>ET-E16 Connect</span></div>
+  <nav class="nav-menu">
+    <a href="/home.html">Thông báo</a>
+    <a href="/qna.html" class="active">Hỏi - Đáp</a>
+    <a href="/assignments.html">Việc cần làm</a>
+    <a href="/members.html">Thành viên</a>
+  </nav>
+  <div class="nav-user">
+    <span id="userName">Loading...</span>
+    <span id="userRole" class="user-role-badge" style="display:none"></span>
+    <img id="userAvatar" src="https://i.imgur.com/9QqR6VD.png" alt="User">
+    <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+  </div>
+</header>
+
+<!-- MAIN -->
+<div class="container">
+  <div class="create-post-box">
+    <div class="post-input-wrapper">
+      <div class="user-avatar" id="currentUserAvatar">U</div>
+      <div class="post-input" onclick="openCreatePostPopup()" role="button" tabindex="0">
+        <span id="currentUserName">Bạn</span>, bạn muốn hỏi gì?
+      </div>
+    </div>
+  </div>
+  <!-- QUICK FILTER BAR -->
+<div class="qna-filters">
+  <label style="font-size:13px;display:flex;align-items:center;gap:6px">
+  <input type="checkbox" id="showSolved" onchange="applyFilters()">
+  Hiện bài đã giải đáp
+</label>
+  <button id="filterAll" class="filter-btn active" onclick="setFilter('all')">
+    📋 Tất cả
+  </button>
+
+  <button id="filterMine" class="filter-btn" onclick="setFilter('mine')">
+    👤 Bài của tôi
+  </button>
+
+  <select id="sortSelect" class="filter-sort" onchange="applyFilters()">
+  <option value="new">Mới nhất</option>
+  <option value="old">Cũ nhất</option>
+</select>
+
+  <input
+    id="searchInput"
+    class="filter-search"
+    type="text"
+    placeholder="Tìm bài theo tên hoặc nội dung..."
+    oninput="applyFilters()"
+  />
+</div>
+
+  <div id="posts-list"></div>
+</div>
+
+<!-- POPUP CREATE/EDIT -->
+<div id="postPopup" class="popup-overlay" aria-hidden="true">
+  <div class="popup-content" role="dialog" aria-modal="true">
+    <div class="popup-header">
+      <div class="popup-title" id="popupTitle">Tạo bài viết</div>
+      <button class="btn-close" onclick="closePostPopup()" aria-label="Đóng">×</button>
+    </div>
+
+    <form id="postForm" novalidate>
+      <div class="form-group">
+        <label class="form-label" for="postContent">Nội dung</label>
+        <textarea id="postContent" class="input-text" placeholder="Bạn muốn hỏi gì?" maxlength="5000" required></textarea>
+        <div class="char-counter" id="postCharCounter">0 / 5000</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Đính kèm (tối đa 5 file, tổng ≤ 200MB)</label>
+        <div class="file-dropzone" id="postFileZone" tabindex="0" role="button" aria-label="Kéo thả hoặc bấm để chọn file">
+          <div>📎 Kéo thả hoặc bấm để chọn file</div>
+          <input id="postFileInput" type="file" multiple aria-label="Chọn tệp đính kèm">
+        </div>
+
+        <div class="file-list" id="postFileList"><div style="color:#777">Chưa có file đính kèm.</div></div>
+        <div class="file-summary" id="postFileSummary" aria-live="polite"></div>
+      </div>
+
+      <div class="popup-actions">
+        <button type="button" class="btn-secondary" onclick="closePostPopup()">Hủy</button>
+        <button type="submit" id="postSubmitBtn" class="btn-primary" disabled>Đăng</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ATTACHMENT PREVIEW MODAL -->
+<div id="attachModal" class="attach-modal" aria-hidden="true">
+  <div class="card" role="document">
+    <div class="modal-head">
+      <div id="attachModalTitle" style="font-weight:700">Preview</div>
+      <div>
+        <button class="btn-secondary" onclick="closeAttachModal()">Đóng</button>
+        <a id="attachDownload" class="btn-primary" download style="text-decoration:none;margin-left:8px">Tải về</a>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="preview-area" id="attachPreviewArea"></div>
+      <div class="meta-panel" id="attachMetaPanel"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== CONFIG ========== */
+const MAX_FILES = 5;
+const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+
+/* ========== STATE ========== */
+let currentUser = null;
+let posts = [];
+let pendingFiles = []; // File objects for current compose; we store _url on file for revoke
+let editingPostId = null;
+let qnaFilterMode = 'all'; // 'all' | 'mine'
+
+/* ========== HELPERS ========== */
+
+function timeAgo(iso) {
+  const t = new Date(iso).getTime();
+  const diff = Date.now() - t;
+  const sec = Math.floor(diff / 1000);
+  if (sec < 60) return 'vừa xong';
+  const min = Math.floor(sec / 60);
+  if (min < 60) return `${min} phút trước`;
+  const h = Math.floor(min / 60);
+  if (h < 24) return `${h} giờ trước`;
+  const d = Math.floor(h / 24);
+  if (d < 7) return `${d} ngày trước`;
+  return new Date(iso).toLocaleDateString('vi-VN');
+}
+const $ = id => document.getElementById(id);
+function escapeHtml(s){ if (!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+function formatBytes(b){ if(!b) return '0 B'; const k=1024, sizes=['B','KB','MB','GB']; const i=Math.floor(Math.log(b)/Math.log(k)); return (b/Math.pow(k,i)).toFixed(2)+' '+sizes[i]; }
+function getInitials(name){ return (name||'U').split(' ').filter(Boolean).pop().charAt(0).toUpperCase(); }
+
+/* ========== AUTH & NAVBAR ========== */
+async function loadUserInfo(){
+  try {
+    const res = await fetch('/api/current-user', { cache: 'no-store' });
+    if (res.status === 401) { window.location.href = '/'; return; }
+    currentUser = await res.json();
+  } catch (e) { console.error('loadUserInfo', e); currentUser = null; }
+
+  if ($('userName')) $('userName').textContent = currentUser?.name || 'Khách';
+  if ($('currentUserName')) $('currentUserName').textContent = currentUser?.name || 'Bạn';
+  if ($('currentUserAvatar')) $('currentUserAvatar').textContent = getInitials(currentUser?.name || 'U');
+  if ($('userAvatar') && currentUser?.avatar) $('userAvatar').src = currentUser.avatar;
+  if ($('userRole')) {
+    $('userRole').style.display = 'inline-block';
+    $('userRole').className = 'user-role-badge ' + ((currentUser?.role==='admin')?'admin':'member');
+    $('userRole').textContent = currentUser?.role==='admin' ? 'ADMIN' : 'MEMBER';
+  }
+}
+
+/* ========== LOAD POSTS ========== */
+async function loadPosts(){
+  try {
+    const res = await fetch('/api/qna');
+    if (!res.ok) throw new Error('fetch failed');
+    posts = await res.json();
+  } catch (e) { console.error('loadPosts', e); posts = []; }
+  applyFilters();
+}
+
+/* ========== RENDER POSTS ========== */
+function renderPosts(list = posts){
+  const root = $('posts-list');
+  root.innerHTML = '';
+
+  if (!list.length){
+    root.innerHTML = `
+      <div style="text-align:center;padding:40px;color:#777">
+        <div style="font-size:56px">💬</div>
+        <div style="font-weight:700;margin-top:8px">Không có bài viết phù hợp</div>
+      </div>`;
+    return;
+  }
+
+  const isAdmin = currentUser && currentUser.role === 'admin';
+
+  list.forEach(post => {
+    const card = document.createElement('div');
+
+const isMine = currentUser && post.authorEmail === currentUser.email;
+const isSolved = post.solved === true;
+
+card.className =
+  'post-card' +
+  (isMine ? ' mine' : '') +
+  (isSolved ? ' solved' : '');
+
+    // header
+    const header = document.createElement('div'); header.className = 'post-header';
+    const avatar = document.createElement('div'); avatar.className = 'user-avatar'; avatar.textContent = getInitials(post.authorName);
+    const info = document.createElement('div'); info.className = 'post-info';
+    const author = document.createElement('div');
+author.className = 'post-author';
+author.innerHTML = `
+  ${escapeHtml(post.authorName)}
+  ${post.solved === true ? `<span class="solved-badge">✔ Đã giải đáp</span>` : ''}
+`;
+    const time = document.createElement('div'); time.className = 'post-time'; time.textContent = timeAgo(post.createdAt);
+    info.appendChild(author); info.appendChild(time);
+    header.appendChild(avatar); header.appendChild(info);
+
+    // menu (owner or admin)
+    const isOwner = currentUser && currentUser.email === post.authorEmail;
+    const canManage = isOwner || isAdmin;
+    if (canManage){
+      const menuWrap = document.createElement('div'); menuWrap.className='post-menu';
+      const btn = document.createElement('button'); btn.className='post-menu-btn'; btn.textContent='⋯';
+      btn.onclick = ()=> toggleMenu(post.id);
+      const dd = document.createElement('div'); dd.className='post-menu-dropdown'; dd.id = `menu-${post.id}`; dd.style.display='none';
+      // Edit only visible for owner, not for admin
+      if (isOwner){
+        const e = document.createElement('div'); e.style.padding='10px'; e.style.cursor='pointer'; e.textContent='✏️ Chỉnh sửa'; e.onclick = ()=> startEditPost(post.id);
+        dd.appendChild(e);
+      }
+      // Delete visible to owner or admin
+      const d = document.createElement('div'); d.style.padding='10px'; d.style.cursor='pointer'; d.style.color='#ff4a4a'; d.textContent='🗑️ Xóa'; d.onclick = ()=> deletePost(post.id);
+      dd.appendChild(d);
+      menuWrap.appendChild(btn); menuWrap.appendChild(dd);
+      header.appendChild(menuWrap);
+    }
+
+    card.appendChild(header);
+
+    // content
+    const content = document.createElement('div'); content.className='post-content'; content.innerHTML = escapeHtml(post.content || '');
+    card.appendChild(content);
+
+    // attachments
+    const attachFiles = Array.isArray(post.files) ? post.files : (post.file ? [post.file] : []);
+    if (attachFiles.length){
+      const attachContainer = document.createElement('div');
+      renderAttachmentPreview(attachFiles, attachContainer);
+      card.appendChild(attachContainer);
+    }
+
+    // stats
+    const stats = document.createElement('div'); stats.className='post-stats';
+    stats.innerHTML = `<div>${post.likes||0} lượt thích</div><div>${(post.comments||[]).length} bình luận</div>`;
+    card.appendChild(stats);
+
+    // actions
+    const actions = document.createElement('div'); actions.className='post-actions';
+    const likeBtn = document.createElement('button'); likeBtn.className='post-action-btn'; likeBtn.textContent='👍 Thích';
+    if ((post.likedBy||[]).includes(currentUser?.email)) likeBtn.classList.add('liked');
+    likeBtn.onclick = ()=> toggleLike(post.id);
+    const commentBtn = document.createElement('button'); commentBtn.className='post-action-btn'; commentBtn.textContent='💬 Bình luận'; commentBtn.onclick = ()=> focusComment(post.id);
+    actions.appendChild(likeBtn); actions.appendChild(commentBtn);
+    card.appendChild(actions);
+
+    // comments section
+    const csec = document.createElement('div'); csec.className='comments-section';
+    const commentsHtml = (post.comments||[]).map(c=>{
+  const isAccepted = post.acceptedCommentId === c.id;
+
+  const isPostOwner =
+    currentUser &&
+    currentUser.email === post.authorEmail;
+
+  const isCommentOwner =
+    currentUser &&
+    currentUser.email === c.authorEmail;
+
+  const canAccept = isPostOwner && !post.acceptedCommentId;
+  const canUnaccept = isPostOwner && isAccepted;
+  const canDeleteComment = isCommentOwner || currentUser?.role === 'admin';
+
+  return `
+  <div class="comment ${isAccepted ? 'accepted' : ''}">
+    <div class="comment-avatar">${getInitials(c.authorName)}</div>
+
+    <div style="flex:1">
+      <div class="comment-bubble">
+        <div class="comment-author">
+          ${escapeHtml(c.authorName)}
+          ${isAccepted ? '<span class="accepted-badge">✔ Giải đáp phù hợp</span>' : ''}
+          <span class="comment-time">• ${timeAgo(c.createdAt)}</span>
+        </div>
+        <div class="comment-text">${escapeHtml(c.content)}</div>
+      </div>
+    </div>
+
+    <div class="comment-actions">
+      ${canAccept ? `
+        <button class="comment-btn accept"
+          onclick="acceptAnswer(${post.id},${c.id})">
+          ✔ Tốt nhất
+        </button>` : ''}
+
+      ${canUnaccept ? `
+        <button class="comment-btn unaccept"
+          onclick="unacceptAnswer(${post.id})">
+          ✖ Bỏ tốt nhất
+        </button>` : ''}
+
+      ${canDeleteComment ? `
+        <button class="comment-btn delete"
+          onclick="deleteComment(${post.id},${c.id})">
+          🗑
+        </button>` : ''}
+    </div>
+  </div>`;
+}).join('');
+
+    csec.innerHTML = commentsHtml;
+    const inputWrap = document.createElement('div'); inputWrap.className='comment-input-wrapper';
+    inputWrap.innerHTML = `<div class="comment-avatar">${getInitials(currentUser?.name||'U')}</div>
+      <input id="comment-input-${post.id}" class="comment-input" placeholder="Viết bình luận...">
+      <button class="send-btn" onclick="submitComment(${post.id})">➤</button>`;
+    csec.appendChild(inputWrap);
+    card.appendChild(csec);
+
+    root.appendChild(card);
+  });
+}
+
+/* toggle menu helper */
+function toggleMenu(id){
+  const el = document.getElementById(`menu-${id}`);
+  if (!el) return;
+  el.style.display = el.style.display === 'block' ? 'none' : 'block';
+  document.querySelectorAll('.post-menu-dropdown').forEach(m=>{ if (m.id !== `menu-${id}`) m.style.display='none'; });
+}
+document.addEventListener('click', e=>{ if (!e.target.closest('.post-menu')) document.querySelectorAll('.post-menu-dropdown').forEach(m=>m.style.display='none'); });
+
+/* ========== ATTACHMENT PREVIEW ========== */
+function fileUrl(fn){ return '/uploads/' + encodeURIComponent(fn); }
+function guessType(filename){
+  const ext = (filename||'').split('.').pop().toLowerCase();
+  if (['jpg','jpeg','png','webp','gif','bmp'].includes(ext)) return 'image';
+  if (['mp4','webm','mov','mkv','avi'].includes(ext)) return 'video';
+  if (['pdf'].includes(ext)) return 'pdf';
+  if (['mp3','wav','ogg','m4a'].includes(ext)) return 'audio';
+  return 'other';
+}
+function renderAttachmentPreview(files, containerEl){
+  containerEl.innerHTML = '';
+  const grid = document.createElement('div'); grid.className='attach-grid';
+  files.forEach(fn=>{
+    const type = guessType(fn);
+    const item = document.createElement('div'); item.className='attach-item'; item.title = fn;
+    const url = fileUrl(fn);
+    if (type === 'image'){ const img = document.createElement('img'); img.className='attach-thumb'; img.src = url; img.loading='lazy'; item.appendChild(img); }
+    else if (type === 'video'){ const v = document.createElement('video'); v.className='attach-thumb'; v.src = url; v.muted=true; v.playsInline=true; v.loop=true; v.addEventListener('mouseenter',()=>v.play()); v.addEventListener('mouseleave',()=>{v.pause();v.currentTime=0}); item.appendChild(v); }
+    else { const ic = document.createElement('div'); ic.innerHTML = '<div class="file-icon">📄</div>'; item.appendChild(ic); }
+    item.addEventListener('click', ()=> openAttachModal({name:fn,url,fileType:guessType(fn)}));
+    grid.appendChild(item);
+  });
+  containerEl.appendChild(grid);
+}
+
+/* Helper: stop and cleanup media elements inside a container */
+function stopMediaIn(rootEl){
+  if (!rootEl) return;
+  // pause and clear <video> and <audio>
+  const vids = rootEl.querySelectorAll('video, audio');
+  vids.forEach(v=>{
+    try {
+      v.pause();
+      if (v.currentTime) v.currentTime = 0;
+      // remove src then load to stop network
+      v.removeAttribute('src');
+      v.load && v.load();
+    } catch(e){}
+  });
+  // clear iframes
+  const iframes = rootEl.querySelectorAll('iframe');
+  iframes.forEach(ifr=>{
+    try { ifr.src = 'about:blank'; } catch(e){}
+  });
+}
+
+/* attach modal */
+function openAttachModal({name,url,fileType}){
+  const modal = $('attachModal'); const title = $('attachModalTitle'); const preview = $('attachPreviewArea'); const meta = $('attachMetaPanel'); const dl = $('attachDownload');
+  // before rendering, ensure previous preview stopped
+  stopMediaIn(preview);
+  title.textContent = name || 'Preview'; dl.href = url; dl.download = name || '';
+  preview.innerHTML = ''; meta.innerHTML = '';
+  if (fileType === 'image'){ const img=document.createElement('img'); img.src=url; img.alt=name; preview.appendChild(img); meta.innerHTML=`<div style="font-weight:700">${name}</div>`; }
+  else if (fileType === 'video'){ const v=document.createElement('video'); v.controls=true; v.src=url; v.style.maxHeight='75vh'; preview.appendChild(v); meta.innerHTML=`<div style="font-weight:700">${name}</div>`; }
+  else if (fileType === 'pdf'){ const iframe=document.createElement('iframe'); iframe.src=url; iframe.style.width='100%'; iframe.style.height='75vh'; preview.appendChild(iframe); meta.innerHTML=`<div style="font-weight:700">${name}</div>`; }
+  else { preview.innerHTML=`<div style="text-align:center"><div style="font-size:52px">📦</div><div style="margin-top:12px">${name}</div></div>`; meta.innerHTML=`<div style="font-weight:700">${name}</div><div style="color:#666;margin-top:8px">Tải về để xem nội dung</div>`; }
+  modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+}
+function closeAttachModal(){ const m=$('attachModal'); const preview = $('attachPreviewArea'); stopMediaIn(preview); m.classList.remove('active'); m.setAttribute('aria-hidden','true'); }
+document.addEventListener('keydown', e=>{ if (e.key === 'Escape') { closeAttachModal(); closePostPopup(); } });
+$('attachModal')?.addEventListener('click', e=>{ if (e.target === $('attachModal')) closeAttachModal(); });
+
+/* ========== FILE PICKER FOR POST POPUP (improved) ========== */
+const postZone = $('postFileZone'); const postFileInput = $('postFileInput'); const postFileList = $('postFileList'); const postFileSummary = $('postFileSummary'); const postContentEl = $('postContent'); const postSubmitBtn = $('postSubmitBtn');
+
+if (postZone){
+  postZone.addEventListener('dragover', e=>{ e.preventDefault(); postZone.classList.add('dragover'); });
+  postZone.addEventListener('dragleave', e=>{ postZone.classList.remove('dragover'); });
+  postZone.addEventListener('drop', e=>{ e.preventDefault(); postZone.classList.remove('dragover'); handlePostFiles(Array.from(e.dataTransfer.files||[])); });
+  postZone.addEventListener('keydown', e=>{ if (e.key === 'Enter' || e.key === ' ') { postFileInput.click(); e.preventDefault(); } });
+}
+if (postFileInput) postFileInput.addEventListener('change', e=>{ handlePostFiles(Array.from(e.target.files||[])); postFileInput.value=''; });
+
+function handlePostFiles(newFiles){
+  newFiles = newFiles.filter(f => f && f.size > 0);
+  const combined = pendingFiles.concat(newFiles);
+  if (combined.length > MAX_FILES){ alert(`Tối đa ${MAX_FILES} file. Bạn đã chọn ${combined.length}.`); return; }
+  const total = combined.reduce((s,f)=>s+(f.size||0),0);
+  if (total > MAX_TOTAL_BYTES){ alert(`Tổng kích thước vượt quá ${formatBytes(MAX_TOTAL_BYTES)}. Hiện: ${formatBytes(total)}.`); return; }
+
+  // create object URLs and store on file object for later revoke
+  newFiles.forEach(f => {
+    try { f._url = URL.createObjectURL(f); } catch(e){ f._url = null; }
+  });
+
+  pendingFiles = pendingFiles.concat(newFiles);
+  renderPendingPostFiles();
+  updatePostSubmitState();
+  saveDraft();
+}
+
+function renderPendingPostFiles(){
+  postFileList.innerHTML = '';
+  if (!pendingFiles.length){ postFileList.innerHTML = '<div style="color:#777">Chưa có file đính kèm.</div>'; postFileSummary.textContent=''; return; }
+  pendingFiles.forEach((f, idx) => {
+    const item = document.createElement('div'); item.className='file-item';
+    const thumb = document.createElement('div'); thumb.className='file-thumb';
+    const info = document.createElement('div'); info.className='file-info';
+    const name = document.createElement('div'); name.className='file-name'; name.textContent = f.name;
+    const meta = document.createElement('div'); meta.className='file-meta-row'; meta.innerHTML = `<div class="file-size">${formatBytes(f.size)}</div>`;
+    info.appendChild(name); info.appendChild(meta);
+
+    const ext = (f.name||'').split('.').pop().toLowerCase();
+    if (['jpg','jpeg','png','webp','gif','bmp'].includes(ext) && f._url){
+      const img = document.createElement('img'); img.src = f._url; img.alt = f.name; thumb.appendChild(img);
+    } else if (['mp4','webm','mov','mkv','avi'].includes(ext) && f._url){
+      const v = document.createElement('video'); v.src = f._url; v.muted=true; v.playsInline=true; v.preload='metadata'; thumb.appendChild(v);
+    } else {
+      thumb.innerHTML = '<div style="font-size:20px">📄</div>';
+    }
+
+    const rem = document.createElement('button'); rem.className='remove-file'; rem.textContent='Xóa';
+    rem.onclick = ()=>{ // revoke object URL if any, then remove file
+      if (f._url) {
+        try { URL.revokeObjectURL(f._url); } catch(e){}
+      }
+      pendingFiles.splice(idx,1); renderPendingPostFiles(); updatePostSubmitState(); saveDraft();
+    };
+
+    item.appendChild(thumb); item.appendChild(info); item.appendChild(rem);
+    postFileList.appendChild(item);
+  });
+
+  const totalSize = pendingFiles.reduce((s,f)=>s+(f.size||0),0);
+  postFileSummary.textContent = `${pendingFiles.length} file • ${formatBytes(totalSize)} tổng`;
+}
+
+/* on popup close: revoke all object URLs and stop media in list */
+function cleanupPendingFilesOnClose(){
+  // stop any preview media elements in file list
+  const container = postFileList;
+  stopMediaIn(container);
+  // revoke object URLs
+  pendingFiles.forEach(f => {
+    if (f && f._url) {
+      try { URL.revokeObjectURL(f._url); } catch(e){}
+      delete f._url;
+    }
+  });
+  // clear pending files so reopening starts fresh
+  pendingFiles = [];
+  renderPendingPostFiles();
+  updatePostSubmitState();
+}
+
+/* ========== POPUP CONTROL + DRAFTS + CHAR COUNTER ========== */
+const DRAFT_KEY = 'qna_post_draft';
+
+function updatePostSubmitState(){ const hasContent = postContentEl && postContentEl.value.trim().length > 0; postSubmitBtn.disabled = !(hasContent || pendingFiles.length>0); }
+
+function saveDraft(){ try{ const draft={content: postContentEl?postContentEl.value:'', filesMeta: pendingFiles.map(f=>({name:f.name,size:f.size}))}; localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }catch(e){} }
+function loadDraft(){ try{ const raw = localStorage.getItem(DRAFT_KEY); if(!raw) return; const d=JSON.parse(raw); if(d.content && postContentEl) postContentEl.value=d.content; if(d.filesMeta && d.filesMeta.length) postFileList.innerHTML=`<div style="color:#666">Bạn có ${d.filesMeta.length} file đã lưu tạm (vui lòng re-chọn nếu muốn gửi chúng)</div>`; const counter = $('postCharCounter'); if(counter) counter.textContent = `${(postContentEl.value||'').length} / 5000`; updatePostSubmitState(); }catch(e){} }
+
+if (postContentEl){
+  postContentEl.addEventListener('input', e=>{ const len = e.target.value.length; const counter = $('postCharCounter'); if(counter) counter.textContent = `${len} / 5000`; updatePostSubmitState(); clearTimeout(postContentEl._saveTimer); postContentEl._saveTimer = setTimeout(saveDraft, 700); });
+}
+
+function openCreatePostPopup(){ editingPostId = null; pendingFiles = []; renderPendingPostFiles(); $('popupTitle').textContent='Tạo bài viết'; $('postContent').value=''; loadDraft(); updatePostSubmitState(); $('postPopup').classList.add('active'); $('postPopup').setAttribute('aria-hidden','false'); }
+function startEditPost(postId){ const p = posts.find(x=>x.id===postId); if(!p) return; editingPostId = postId; pendingFiles=[]; renderPendingPostFiles(); $('popupTitle').textContent='Chỉnh sửa bài viết'; $('postContent').value = p.content || ''; postFileList.innerHTML=''; const serverFiles = Array.isArray(p.files)?p.files:(p.file?[p.file]:[]); if(serverFiles.length){ serverFiles.forEach(fn=>{ const row=document.createElement('div'); row.className='file-item'; row.innerHTML=`<div class="file-thumb" style="display:flex;align-items:center;justify-content:center"><div style="font-size:20px">📄</div></div><div class="file-info"><div class="file-name">${fn}</div><div class="file-meta-row"><div class="file-size">(file trên server)</div></div></div><div></div>`; postFileList.appendChild(row); }); } else postFileList.innerHTML = '<div style="color:#777">Chưa có file đính kèm.</div>'; $('postPopup').classList.add('active'); $('postPopup').setAttribute('aria-hidden','false'); updatePostSubmitState(); }
+
+function closePostPopup(){ // cleanup previews and revoke object URLs to stop playback and free memory
+  cleanupPendingFilesOnClose();
+  $('postPopup').classList.remove('active'); $('postPopup').setAttribute('aria-hidden','true'); /* draft kept on localStorage */ }
+
+/* close popup by clicking overlay */
+$('postPopup')?.addEventListener('click', e=>{ if (e.target === $('postPopup')) closePostPopup(); });
+
+/* ========== SUBMIT POST ========== */
+$('postForm')?.addEventListener('submit', async ev=> {
+  ev.preventDefault();
+  const content = $('postContent').value.trim();
+  if (!content && pendingFiles.length===0) return alert('Vui lòng nhập nội dung hoặc đính kèm file.');
+  if (pendingFiles.length > MAX_FILES) return alert('Quá nhiều file.');
+  const total = pendingFiles.reduce((s,f)=>s+(f.size||0),0); if (total > MAX_TOTAL_BYTES) return alert('Tổng dung lượng vượt quá 200 MB.');
+
+  const fd = new FormData(); fd.append('content', content);
+  pendingFiles.forEach(f=> fd.append('files[]', f));
+  try {
+    const url = editingPostId ? `/api/qna/${editingPostId}` : '/api/qna';
+    const method = editingPostId ? 'PUT' : 'POST';
+    const res = await fetch(url, { method, body: fd });
+    if (!res.ok){ const txt = await res.text(); throw new Error(txt || 'Server error'); }
+    // after success revoke object URLs and clear draft
+    pendingFiles.forEach(f=>{ if (f._url){ try { URL.revokeObjectURL(f._url); } catch(e){} delete f._url; }});
+    pendingFiles = [];
+    localStorage.removeItem(DRAFT_KEY);
+    closePostPopup();
+    await loadPosts();
+  } catch (e){ console.error('submit post', e); alert('Gửi thất bại: ' + (e.message||e)); }
+});
+
+/* ========== LIKE / COMMENT / DELETE ========== */
+async function toggleLike(postId){
+  try { const res = await fetch(`/api/qna/${postId}/like`, { method:'POST' }); if (res.ok) loadPosts(); } catch(e){ console.error('like', e); }
+}
+function focusComment(postId){ const el = $(`comment-input-${postId}`); if (el) el.focus(); }
+async function submitComment(postId){
+  const input = $(`comment-input-${postId}`); if (!input) return;
+  const content = input.value.trim(); if (!content) return;
+  try { const res = await fetch(`/api/qna/${postId}/comment`, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ content }) }); if (res.ok) { input.value=''; loadPosts(); } } catch(e){ console.error('comment', e); }
+}
+async function deletePost(postId){
+  if (!confirm('Bạn có chắc muốn xóa bài này?')) return;
+  try { const res = await fetch(`/api/qna/${postId}`, { method:'DELETE' }); if (res.ok) loadPosts(); else { const data = await res.json(); alert(data.message||'Xóa thất bại'); } } catch(e){ console.error(e); alert('Xóa thất bại'); }
+}
+
+async function deleteComment(postId, commentId){
+  if (!confirm('Xóa bình luận này?')) return;
+  await fetch(`/api/qna/${postId}/comment/${commentId}`, {
+    method:'DELETE',
+    credentials:'same-origin'
+  });
+  loadPosts();
+}
+
+
+/* ========== INIT ========== */
+document.addEventListener('DOMContentLoaded', async ()=>{
+  await loadUserInfo();
+  await loadPosts();
+  renderPendingPostFiles();
+});
+
+function setFilter(mode){
+  qnaFilterMode = mode;
+  document.getElementById('filterAll').classList.toggle('active', mode === 'all');
+  document.getElementById('filterMine').classList.toggle('active', mode === 'mine');
+  applyFilters();
+}
+
+function applyFilters(){
+  let filtered = [...posts]; // ✅ KHAI BÁO TRƯỚC
+
+  const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+  const showSolved = document.getElementById('showSolved')?.checked;
+
+  // 1. Ẩn bài đã giải đáp (mặc định)
+  if (!showSolved) {
+    filtered = filtered.filter(p => p.solved !== true);
+  }
+
+  // 2. Lọc bài của tôi
+  if (qnaFilterMode === 'mine' && currentUser?.email){
+    filtered = filtered.filter(p => p.authorEmail === currentUser.email);
+  }
+
+  // 3. Tìm kiếm
+  if (keyword){
+    filtered = filtered.filter(p =>
+      (p.authorName || '').toLowerCase().includes(keyword) ||
+      (p.content || '').toLowerCase().includes(keyword)
+    );
+  }
+
+  // 4. Sắp xếp thời gian
+  const sortMode = document.getElementById('sortSelect')?.value || 'new';
+  filtered.sort((a, b) => {
+    const ta = new Date(a.createdAt).getTime();
+    const tb = new Date(b.createdAt).getTime();
+    return sortMode === 'new' ? tb - ta : ta - tb;
+  });
+
+  renderPosts(filtered);
+}
+
+
+async function acceptAnswer(postId, commentId){
+  if (!confirm('Đánh dấu comment này là giải đáp?')) return;
+
+  try{
+    const res = await fetch(`/api/qna/${postId}/accept/${commentId}`, {
+      method:'PUT',
+      credentials:'same-origin'
+    });
+    if (!res.ok) throw new Error('Fail');
+    await loadPosts();
+  }catch(e){
+    alert('Lỗi khi đánh dấu giải đáp');
+  }
+}
+
+async function unacceptAnswer(postId){
+  if (!confirm('Bỏ đánh dấu giải đáp cho bài này?')) return;
+
+  try{
+    const res = await fetch(`/api/qna/${postId}/unaccept`, {
+      method:'PUT',
+      credentials:'same-origin'
+    });
+    if (!res.ok) throw new Error('Fail');
+    await loadPosts();
+  }catch(e){
+    alert('Lỗi khi bỏ giải đáp');
+  }
+}
+
+/* ========== LOGOUT ========== */
+async function logout(){ try{ await fetch('/logout',{method:'POST'}); }catch(e){} window.location.href='/'; }
+</script>
+
+<noscript>
+  <div style="position:fixed;left:0;right:0;top:0;background:#ffefef;color:#900;padding:10px;text-align:center;z-index:3000">
+    Ứng dụng cần JavaScript để hoạt động chính xác. Vui lòng bật JavaScript.
+  </div>
+</noscript>
+<script src="/chatbot.js"></script>
+</body>
+</html>

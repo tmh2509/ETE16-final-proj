@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Thông báo lớp</title>
+
+<style>
+/* ===== GLOBAL ===== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;background:#f5f7fa;color:#111}
+a{color:inherit;text-decoration:none}
+
+/* ===== NAVBAR (đồng bộ với members.html) ===== */
+.navbar{width:100%;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 40px;box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:1000}
+.nav-left span{font-weight:700;font-size:18px;color:#4A5AFE}
+.nav-menu a{margin:0 14px;text-decoration:none;font-size:15px;color:#333;font-weight:500}
+.nav-menu a.active{color:#4A5AFE;font-weight:700}
+.nav-user{display:flex;align-items:center;gap:10px}
+.nav-user img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+
+/* role badge */
+.user-role-badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;color:#fff}
+.user-role-badge.admin{background:#4A5AFE}
+.user-role-badge.member{background:#888}
+
+/* logout */
+.logout-btn{padding:6px 14px;background:#ff4a4a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600}
+.logout-btn:hover{background:#e63b3b}
+
+/* ===== LAYOUT ===== */
+.container{max-width:1100px;margin:32px auto;padding:0 20px}
+.page-title{font-size:28px;font-weight:700;margin-bottom:20px}
+.layout{display:flex;gap:28px}
+.content{flex:1}
+.sidebar{width:300px}
+
+/* ===== NOTIFICATION CARD (Option A) ===== */
+.noti-card{background:#fff;border-radius:14px;padding:22px;box-shadow:0 4px 16px rgba(0,0,0,0.08);margin-bottom:18px;transition:box-shadow .18s}
+.noti-card:hover{box-shadow:0 8px 28px rgba(0,0,0,0.12)}
+.noti-meta{font-size:13px;color:#666}
+.noti-title{margin-top:8px;font-size:20px;font-weight:700;color:#222}
+.noti-content{margin-top:10px;font-size:15px;line-height:1.6;color:#444}
+
+/* file pills (for simple links) - fallback */
+.file-links{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px}
+.file-pill{background:#eef1ff;color:#3e4aff;padding:6px 10px;border-radius:8px;font-weight:600;font-size:13px}
+
+/* admin actions */
+.noti-actions{margin-top:14px;display:flex;gap:8px}
+.btn-edit{background:#e7e9ff;border:none;color:#4A5AFE;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+.btn-edit:hover{background:#4A5AFE;color:#fff}
+.btn-delete{background:#ffe7e7;border:none;color:#ff4a4a;padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:700}
+.btn-delete:hover{background:#ff4a4a;color:#fff}
+
+/* ===== SIDEBAR ===== */
+.sidebar-box{background:#fff;padding:18px;border-radius:12px;box-shadow:0 6px 20px rgba(0,0,0,0.06);margin-bottom:18px}
+.new-btn{width:100%;background:#4A5AFE;color:#fff;padding:12px;border-radius:10px;border:none;font-weight:800;cursor:pointer}
+.new-btn:hover{background:#3a4aee}
+.hint{color:#666;font-size:13px;margin-top:10px}
+
+/* ===== POPUP ===== */
+.popup-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:2000}
+.popup-overlay.active{display:flex}
+.popup-content{background:#fff;border-radius:14px;padding:20px 22px;width:720px;max-width:96%;max-height:90vh;overflow:auto;box-shadow:0 30px 60px rgba(0,0,0,0.25)}
+.popup-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.popup-title{font-size:18px;font-weight:700}
+.btn-close{background:none;border:none;font-size:24px;cursor:pointer;width:40px;height:40px;border-radius:6px;color:#555}
+.btn-close:hover{background:#f2f4fb}
+
+/* form */
+.form-group{margin-bottom:14px}
+.form-label{display:block;font-weight:700;margin-bottom:8px}
+.input-text, textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #e6e9f2;font-size:14px}
+textarea{min-height:120px;resize:vertical}
+.input-text:focus,textarea:focus{outline:none;box-shadow:0 6px 18px rgba(74,90,254,0.12);border-color:#4A5AFE}
+
+/* file dropzone (fix: position relative so input absolute is bounded) */
+.file-dropzone{position:relative;border:2px dashed #4A5AFE;padding:18px;border-radius:12px;background:#f7f9ff;text-align:center;cursor:pointer;overflow:hidden}
+.file-dropzone .helper{color:#3e4aff;font-weight:700}
+.file-dropzone input[type=file]{position:absolute;left:0;top:0;right:0;bottom:0;opacity:0;cursor:pointer}
+
+/* file list inside popup */
+.file-list{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.file-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;background:#fff;border:1px solid #eef2ff}
+.file-meta{display:flex;flex-direction:column}
+.file-name{font-weight:700}
+.file-size{font-size:12px;color:#666;margin-top:4px}
+.remove-file{background:#ffecec;border:none;color:#ff4a4a;padding:6px 10px;border-radius:8px;cursor:pointer}
+
+/* popup actions */
+.popup-actions{display:flex;gap:12px;justify-content:flex-end;margin-top:8px}
+.btn-primary{background:#4A5AFE;color:#fff;border:none;padding:10px 18px;border-radius:10px;font-weight:800;cursor:pointer}
+.btn-secondary{background:#eee;border:none;padding:10px 14px;border-radius:10px;cursor:pointer}
+
+/* ===== Attachment preview grid (lightbox) ===== */
+.attach-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}
+@media(max-width:900px){.attach-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:640px){.attach-grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:420px){.attach-grid{grid-template-columns:repeat(1,1fr)}}
+.attach-item{background:#fff;border-radius:10px;border:1px solid #e9eefb;padding:6px;min-height:72px;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden}
+.attach-thumb{width:100%;height:100%;object-fit:cover;border-radius:8px}
+.file-icon{font-size:28px;color:#3550ff}
+.attach-modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.6);z-index:9999;padding:20px}
+.attach-modal.active{display:flex}
+.attach-modal .card{width:90%;max-width:1100px;max-height:90vh;overflow:auto;background:#fff;border-radius:12px;padding:16px;box-shadow:0 30px 60px rgba(0,0,0,0.3)}
+.attach-modal .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+.attach-modal .modal-body{display:flex;gap:12px}
+.attach-modal .preview-area{flex:1;display:flex;align-items:center;justify-content:center;min-height:300px}
+.attach-modal .preview-area img,.attach-modal .preview-area video,.attach-modal .preview-area iframe{max-width:100%;max-height:75vh;border-radius:8px}
+.attach-modal .meta-panel{width:320px;max-width:30%}
+@media(max-width:900px){.attach-modal .modal-body{flex-direction:column}.attach-modal .meta-panel{width:100%}}
+
+/* small responsive */
+@media(max-width:760px){.layout{flex-direction:column}.sidebar{width:100%}}
+/* accessibility focus */
+:focus{outline:3px solid rgba(74,90,254,0.18);outline-offset:2px}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-left"><span>ET-E16 Connect</span></div>
+  <nav class="nav-menu">
+    <a href="/home.html" class="active">Thông báo</a>
+    <a href="/qna.html">Hỏi - Đáp</a>
+    <a href="/assignments.html">Việc cần làm</a>
+    <a href="/members.html">Thành viên</a>
+  </nav>
+  <div class="nav-user">
+    <span id="userName">Loading...</span>
+    <span id="userRole" class="user-role-badge" style="display:none"></span>
+    <img id="userAvatar" src="https://i.imgur.com/9QqR6VD.png" alt="avatar">
+    <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+  </div>
+</header>
+
+<!-- PAGE -->
+<div class="container">
+  <h1 class="page-title">Thông báo chung của lớp</h1>
+
+  <div class="layout">
+    <main class="content" id="noti-list">
+      <!-- cards rendered here -->
+    </main>
+
+    <aside class="sidebar">
+      <div class="sidebar-box">
+        <button id="btnCreate" class="new-btn" onclick="openPopup()">✏ Soạn thông báo mới</button>
+        <p class="hint">Chỉ ADMIN có quyền tạo thông báo.</p>
+      </div>
+
+      <div class="sidebar-box">
+        <h3 style="font-size:16px;font-weight:700;margin-bottom:8px">Ghi chú:</h3>
+        <p class="hint">Đây là trang ghim các thông báo của lớp, bất kỳ thắc mắc nào có thể chuyển sang FB hoặc hỏi trực tiếp ở trang Hỏi và Đáp</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- POPUP CREATE / EDIT -->
+<div id="popup" class="popup-overlay" aria-hidden="true">
+  <div class="popup-content" role="dialog" aria-modal="true">
+    <div class="popup-header">
+      <div class="popup-title" id="popup-title">Tạo thông báo mới</div>
+      <button class="btn-close" onclick="closePopup()" aria-label="Đóng">×</button>
+    </div>
+
+    <form id="notiForm">
+      <div class="form-group">
+        <label class="form-label" for="titleInput">Tiêu đề</label>
+        <input id="titleInput" class="input-text" type="text" required>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="contentInput">Nội dung</label>
+        <textarea id="contentInput" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Đính kèm (tối đa 5 file, tổng ≤ 200 MB)</label>
+        <div class="file-dropzone" id="fileZone">
+          <div class="helper">📎 Kéo thả hoặc bấm để chọn file</div>
+          <input id="fileInput" type="file" multiple />
+        </div>
+        <div class="file-list" id="fileList"><div style="color:#777">Chưa có file đính kèm.</div></div>
+      </div>
+
+      <div class="popup-actions">
+        <button class="btn-primary" type="submit">Đăng thông báo</button>
+        <button class="btn-secondary" type="button" onclick="closePopup()">Hủy</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ATTACHMENT PREVIEW MODAL -->
+<div id="attachModal" class="attach-modal" aria-hidden="true">
+  <div class="card" role="document">
+    <div class="modal-head">
+      <div id="attachModalTitle" style="font-weight:700">Preview</div>
+      <div>
+        <button class="btn-secondary" onclick="closeAttachModal()">Đóng</button>
+        <a id="attachDownload" class="btn-primary" download style="text-decoration:none;margin-left:8px">Tải về</a>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="preview-area" id="attachPreviewArea"></div>
+      <div class="meta-panel" id="attachMetaPanel"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========== CONFIG ========== */
+const MAX_FILES = 5;
+const MAX_TOTAL_BYTES = 200 * 1024 * 1024;
+
+/* ========== STATE ========== */
+let currentUser = null;
+let notifications = [];
+let pendingFiles = []; // File objects for current compose
+let editID = null;
+
+/* ========== HELPERS ========== */
+const $ = id => document.getElementById(id);
+function formatBytes(b){ if(!b) return '0 B'; const k=1024,s=['B','KB','MB','GB']; const i=Math.floor(Math.log(b)/Math.log(k)); return (b/Math.pow(k,i)).toFixed(2)+' '+s[i]; }
+function escapeHtml(s){ if(!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;'); }
+
+/* ========== AUTH & NAVBAR ========== */
+async function loadUserInfo(){
+  try {
+    const res = await fetch('/api/current-user',{cache:'no-store'});
+    if (res.status === 401) { window.location.href = '/'; return; }
+    currentUser = await res.json();
+  } catch(e) { console.error(e); currentUser = null; }
+
+  if ($('userName')) $('userName').textContent = currentUser?.name || 'Khách';
+  if ($('userAvatar') && currentUser?.avatar) $('userAvatar').src = currentUser.avatar;
+  if ($('userRole')) {
+    $('userRole').style.display = 'inline-block';
+    $('userRole').className = 'user-role-badge ' + ((currentUser?.role==='admin')?'admin':'member');
+    $('userRole').textContent = currentUser?.role==='admin' ? 'ADMIN' : 'MEMBER';
+  }
+  const btn = $('btnCreate');
+  if (btn) btn.style.display = (currentUser && currentUser.role==='admin') ? '' : 'none';
+}
+
+/* ========== LOAD NOTIFICATIONS ========== */
+async function loadNotiList(){
+  try {
+    const res = await fetch('/api/notifications');
+    if (!res.ok) throw new Error('fetch failed');
+    notifications = await res.json();
+  } catch(e){ console.error(e); notifications = []; }
+  renderNotiList();
+}
+
+/* render attachments grid helper (integration) */
+function fileUrl(fn){ return '/uploads/' + encodeURIComponent(fn); }
+function guessType(filename){
+  const ext = (filename||'').split('.').pop().toLowerCase();
+  if (['jpg','jpeg','png','webp','gif','bmp'].includes(ext)) return 'image';
+  if (['mp4','webm','mov','mkv','avi'].includes(ext)) return 'video';
+  if (['pdf'].includes(ext)) return 'pdf';
+  if (['mp3','wav','ogg','m4a'].includes(ext)) return 'audio';
+  return 'other';
+}
+function renderAttachmentPreview(files, containerEl){
+  containerEl.innerHTML = '';
+  if (!files || files.length===0) return;
+  const grid = document.createElement('div'); grid.className='attach-grid';
+  files.forEach(f=>{
+    const name = (typeof f==='string')?f:(f.name||'file');
+    const url = (typeof f==='string')?fileUrl(f):(f.url||fileUrl(f.name));
+    const type = guessType(name);
+    const item = document.createElement('div'); item.className='attach-item'; item.title = name;
+    if (type==='image'){
+      const img = document.createElement('img'); img.className='attach-thumb'; img.loading='lazy'; img.src=url; item.appendChild(img);
+    } else if (type==='video'){
+      const vid = document.createElement('video'); vid.className='attach-thumb'; vid.src=url; vid.muted=true; vid.playsInline=true; vid.loop=true;
+      vid.addEventListener('mouseenter',()=>vid.play()); vid.addEventListener('mouseleave',()=>{vid.pause();vid.currentTime=0;});
+      item.appendChild(vid);
+    } else {
+      const icon = document.createElement('div'); icon.innerHTML = '<div class="file-icon">📄</div>'; item.appendChild(icon);
+    }
+    item.addEventListener('click', ()=>openAttachModal({name,url,type}));
+    grid.appendChild(item);
+  });
+  containerEl.appendChild(grid);
+}
+
+/* ========== RENDER NOTIFICATIONS ========== */
+function renderNotiList(){
+  const root = $('noti-list'); root.innerHTML = '';
+  if (!notifications.length) { root.innerHTML = '<div style="padding:40px;text-align:center;color:#777">Chưa có thông báo.</div>'; return; }
+  const isAdmin = currentUser && currentUser.role==='admin';
+  notifications.forEach(n=>{
+    const card = document.createElement('article'); card.className='noti-card';
+    const meta = `<div class="noti-meta">${escapeHtml(n.author||'—')} · ${escapeHtml(n.time||'')}</div>`;
+    const title = `<div class="noti-title">${escapeHtml(n.title)}</div>`;
+    const content = `<div class="noti-content">${escapeHtml(n.content)}</div>`;
+    card.innerHTML = meta + title + content;
+    // attachments: render grid
+    const attachContainer = document.createElement('div');
+    renderAttachmentPreview(Array.isArray(n.files)?n.files:(n.file?[n.file]:[]), attachContainer);
+    card.appendChild(attachContainer);
+    // actions
+    if (isAdmin){
+      const actions = document.createElement('div'); actions.className='noti-actions';
+      const ebtn = document.createElement('button'); ebtn.className='btn-edit'; ebtn.textContent='✏️ Sửa'; ebtn.onclick = ()=>startEditNoti(n.id);
+      const dbtn = document.createElement('button'); dbtn.className='btn-delete'; dbtn.textContent='🗑️ Xóa'; dbtn.onclick = ()=>deleteNoti(n.id);
+      actions.appendChild(ebtn); actions.appendChild(dbtn);
+      card.appendChild(actions);
+    }
+    root.appendChild(card);
+  });
+}
+
+/* ========== FILE INPUT UI (popup) ========== */
+const zone = $('fileZone'); const fileInput = $('fileInput'); const fileListRoot = $('fileList');
+if (zone){
+  zone.addEventListener('dragover', e=>{ e.preventDefault(); zone.style.opacity=.95; });
+  zone.addEventListener('dragleave', e=>{ zone.style.opacity=1; });
+  zone.addEventListener('drop', e=>{ e.preventDefault(); zone.style.opacity=1; handleNewFiles(Array.from(e.dataTransfer.files||[])); });
+}
+if (fileInput) fileInput.addEventListener('change', e=>{ handleNewFiles(Array.from(e.target.files||[])); fileInput.value=''; });
+
+function handleNewFiles(newFiles){
+  const combine = pendingFiles.concat(newFiles);
+  if (combine.length > MAX_FILES){ alert(`Tối đa ${MAX_FILES} file.`); return; }
+  const total = combine.reduce((s,f)=>s+f.size,0);
+  if (total > MAX_TOTAL_BYTES){ alert(`Tổng dung lượng vượt quá ${formatBytes(MAX_TOTAL_BYTES)}. Hiện: ${formatBytes(total)}.`); return; }
+  pendingFiles = combine;
+  renderPendingFiles();
+}
+function renderPendingFiles(){
+  fileListRoot.innerHTML = '';
+  if (!pendingFiles.length){ fileListRoot.innerHTML = '<div style="color:#777">Chưa có file đính kèm.</div>'; return; }
+  pendingFiles.forEach((f,i)=>{
+    const row = document.createElement('div'); row.className='file-item';
+    const meta = document.createElement('div'); meta.className='file-meta';
+    const name = document.createElement('div'); name.className='file-name'; name.textContent = f.name;
+    const sz = document.createElement('div'); sz.className='file-size'; sz.textContent = formatBytes(f.size);
+    meta.appendChild(name); meta.appendChild(sz);
+    const btn = document.createElement('button'); btn.className='remove-file'; btn.textContent='Xóa'; btn.onclick = ()=>{ pendingFiles.splice(i,1); renderPendingFiles(); };
+    row.appendChild(meta); row.appendChild(btn);
+    fileListRoot.appendChild(row);
+  });
+}
+
+/* ========== POPUP CONTROL ========== */
+function openPopup(){
+  if (!currentUser || currentUser.role!=='admin'){ alert('Chỉ ADMIN mới được tạo thông báo'); return; }
+  editID = null; pendingFiles = []; renderPendingFiles();
+  $('popup-title').textContent = 'Tạo thông báo mới';
+  $('titleInput').value=''; $('contentInput').value='';
+  $('popup').classList.add('active'); $('popup').setAttribute('aria-hidden','false');
+}
+function closePopup(){ $('popup').classList.remove('active'); $('popup').setAttribute('aria-hidden','true'); pendingFiles = []; renderPendingFiles(); editID=null; }
+$('popup')?.addEventListener('click', e=>{ if (e.target=== $('popup')) closePopup(); });
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') closePopup(); });
+
+/* ========== CREATE / EDIT NOTIFICATION (submit) ========== */
+$('notiForm')?.addEventListener('submit', async ev=>{
+  ev.preventDefault();
+  if (!currentUser || currentUser.role!=='admin'){ alert('Bạn không có quyền'); return; }
+  const title = $('titleInput').value.trim(); const content = $('contentInput').value.trim();
+  if (!title || !content) return alert('Tiêu đề và nội dung không được để trống');
+  if (pendingFiles.length > MAX_FILES) return alert('Quá nhiều file');
+  const total = pendingFiles.reduce((s,f)=>s+f.size,0);
+  if (total > MAX_TOTAL_BYTES) return alert('Tổng dung lượng vượt quá 200 MB');
+
+  const fd = new FormData(); fd.append('title', title); fd.append('content', content);
+  pendingFiles.forEach(f=> fd.append('files[]', f));
+
+  try {
+    const url = editID ? `/api/notifications/${editID}` : '/api/notifications';
+    const method = editID ? 'PUT' : 'POST';
+    const res = await fetch(url, { method, body: fd });
+    if (!res.ok){ const txt = await res.text(); throw new Error(txt||'Server error'); }
+    alert(editID? 'Cập nhật thành công':'Đăng thành công');
+    closePopup();
+    await loadNotiList();
+  } catch(e){ console.error(e); alert('Gửi thất bại: '+(e.message||e)); }
+});
+
+/* ========== EDIT / DELETE ========= */
+function startEditNoti(id){
+  const n = notifications.find(x=>x.id===id); if (!n) return alert('Không tìm thấy');
+  if (!currentUser || currentUser.role!=='admin') return alert('Bạn không có quyền');
+  editID = id; $('popup-title').textContent='Chỉnh sửa thông báo';
+  $('titleInput').value = n.title || ''; $('contentInput').value = n.content || '';
+  // display server files as read-only entries
+  pendingFiles = []; fileListRoot.innerHTML = '';
+  const serverFiles = Array.isArray(n.files)? n.files : (n.file? [n.file] : []);
+  if (serverFiles.length){
+    serverFiles.forEach(fn=>{
+      const row = document.createElement('div'); row.className='file-item';
+      row.innerHTML = `<div class="file-meta"><div class="file-name">${fn}</div><div class="file-size">(file trên server)</div></div><div></div>`;
+      fileListRoot.appendChild(row);
+    });
+  } else fileListRoot.innerHTML = '<div style="color:#777">Chưa có file đính kèm.</div>';
+  $('popup').classList.add('active'); $('popup').setAttribute('aria-hidden','false');
+}
+
+async function deleteNoti(id){
+  if (!confirm('Bạn có chắc muốn xóa?')) return;
+  try{
+    const res = await fetch(`/api/notifications/${id}`,{method:'DELETE'});
+    if (!res.ok) throw new Error('Xóa thất bại');
+    await loadNotiList();
+  } catch(e){ console.error(e); alert('Xóa thất bại'); }
+}
+
+/* ========== ATTACHMENT PREVIEW LIGHTBOX ========== */
+function openAttachModal({name,url,type}){
+  const modal = $('attachModal'); const title = $('attachModalTitle'); const preview = $('attachPreviewArea'); const meta = $('attachMetaPanel'); const dl = $('attachDownload');
+  title.textContent = name || 'Preview'; dl.href = url; dl.download = name || '';
+  preview.innerHTML = ''; meta.innerHTML = '';
+  if (type==='image'){ const img=document.createElement('img'); img.src=url; img.alt=name; preview.appendChild(img); meta.innerHTML=`<div style="font-weight:700">${name}</div><div style="color:#666;margin-top:8px">Image preview</div>`; }
+  else if (type==='video'){ const v=document.createElement('video'); v.controls=true; v.src=url; v.style.maxHeight='75vh'; preview.appendChild(v); meta.innerHTML=`<div style="font-weight:700">${name}</div><div style="color:#666;margin-top:8px">Video preview</div>`; }
+  else if (type==='pdf'){ const iframe=document.createElement('iframe'); iframe.src=url; iframe.style.width='100%'; iframe.style.height='75vh'; preview.appendChild(iframe); meta.innerHTML=`<div style="font-weight:700">${name}</div><div style="color:#666;margin-top:8px">PDF preview (nếu trình duyệt hỗ trợ)</div>`; }
+  else { preview.innerHTML=`<div style="text-align:center"><div style="font-size:52px">📦</div><div style="margin-top:12px">${name}</div></div>`; meta.innerHTML=`<div style="font-weight:700">${name}</div><div style="color:#666;margin-top:8px">Loại file không xem trực tiếp. Bạn có thể tải về.</div>`; }
+  modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+}
+function closeAttachModal(){ const m=$('attachModal'); m.classList.remove('active'); m.setAttribute('aria-hidden','true'); }
+document.addEventListener('keydown', e=>{ if (e.key==='Escape') closeAttachModal(); });
+$('attachModal')?.addEventListener('click', e=>{ if (e.target=== $('attachModal')) closeAttachModal(); });
+
+/* ========== INIT ========== */
+document.addEventListener('DOMContentLoaded', async ()=>{
+  await loadUserInfo();
+  await loadNotiList();
+  renderPendingFiles();
+});
+
+/* ========== LOGOUT ========== */
+async function logout(){
+  try { await fetch('/logout',{method:'POST'}); } catch(e) {}
+  window.location.href='/';
+}
+</script>
+
+<noscript>
+  <div style="position:fixed;left:0;right:0;top:0;background:#ffefef;color:#900;padding:10px;text-align:center;z-index:3000">
+    Ứng dụng cần JavaScript để hoạt động chính xác. Vui lòng bật JavaScript.
+  </div>
+</noscript>
+<script src="/chatbot.js"></script>
+</body>
+</html>

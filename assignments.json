@@ -1,0 +1,66 @@
+[
+  {
+    "id": 1765532137066,
+    "title": "123",
+    "content": "213",
+    "deadline": "2026-01-30T09:35:00.000Z",
+    "createdAt": "2025-12-12T09:35:37.066Z"
+  },
+  {
+    "id": 1765534078509,
+    "title": "dfg22",
+    "content": "sdfgsdfg",
+    "deadline": "2025-12-30T10:07:00.000Z",
+    "createdAt": "2025-12-12T10:07:58.509Z",
+    "start": ""
+  },
+  {
+    "id": 1765534164394,
+    "title": "123",
+    "content": "123",
+    "deadline": "2025-12-17T10:09:00.000Z",
+    "createdAt": "2025-12-12T10:09:24.394Z",
+    "start": "2025-12-12T15:24:00.000Z"
+  },
+  {
+    "id": 1765539548593,
+    "title": "dsfgh",
+    "content": "sdfgh",
+    "start": "2025-12-26T11:42:00.000Z",
+    "deadline": "2026-01-09T11:39:00.000Z",
+    "createdAt": "2025-12-12T11:39:08.593Z",
+    "ownerEmail": "Tho.NC2514611@sis.hust.edu.vn"
+  },
+  {
+    "id": 1765540775159,
+    "title": "xacvfbn",
+    "content": "zádfgh",
+    "deadline": "2026-01-03T11:59:00.000Z",
+    "createdAt": "2025-12-12T11:59:35.159Z"
+  },
+  {
+    "id": 1765555040014,
+    "title": "sdfghj",
+    "content": "dứaghj",
+    "deadline": "2026-01-01T15:57:00.000Z",
+    "createdAt": "2025-12-12T15:57:20.014Z"
+  },
+  {
+    "id": 1765641362614,
+    "title": "Nộp bài tập cmm",
+    "content": "123",
+    "start": "2025-12-26T15:55:00.000Z",
+    "deadline": "2025-12-31T15:56:00.000Z",
+    "createdAt": "2025-12-13T15:56:02.614Z",
+    "ownerEmail": "tho.nc2514611@sis.hust.edu.vn"
+  },
+  {
+    "id": 1765640528762,
+    "title": "Nộp bài tập về nhà",
+    "content": "Bài tập về nhà môn CTTT TTS & KT Đa phương tiện 01 K70",
+    "start": "2025-12-20T10:00:00.000Z",
+    "deadline": "2025-12-27T10:00:00.000Z",
+    "createdAt": "2025-12-13T15:50:28.762Z",
+    "ownerEmail": "tho.nc2514611@sis.hust.edu.vn"
+  }
+]

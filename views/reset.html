@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <title>Đặt lại mật khẩu</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="bg">
+    <div class="card">
+      <h1 class="card-title">Đặt lại mật khẩu</h1>
+
+      <form id="resetForm" class="form">
+        <label class="label">Mật khẩu mới
+          <input id="newPassword" type="password" class="input" required>
+        </label>
+
+        <label class="label">Nhập lại mật khẩu
+          <input id="confirmPassword" type="password" class="input" required>
+        </label>
+
+        <button class="btn" type="submit">Đổi mật khẩu</button>
+      </form>
+
+      <div id="msg" class="login-msg"></div>
+    </div>
+  </main>
+
+  <script src="/reset.js"></script>
+</body>
+</html>

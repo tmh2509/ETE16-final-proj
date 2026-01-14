@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Thông tin lớp học</title>
+
+
+<style>
+
+/* Avatar upload styles */
+.avatar-upload-section {
+  margin-top: 20px;
+  padding-top: 20px;
+  border-top: 1px solid #eef0f6;
+}
+
+.avatar-upload-btn {
+  background: #4A5AFE;
+  color: white;
+  border: none;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px auto;
+}
+
+.avatar-upload-btn:hover {
+  background: #3a4aee;
+}
+
+.avatar-delete-btn {
+  background: #ff4a4a;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  margin-left: 8px;
+}
+
+.avatar-upload-input {
+  display: none;
+}
+/* ===== GLOBAL RESET ===== */
+* { margin:0; padding:0; box-sizing:border-box; }
+body { 
+  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial;
+  background:#f5f7fa; 
+  color:#333;
+  overflow-x: hidden;
+}
+
+/* ===== NAVBAR ===== */
+.navbar {
+  width: 100%;
+  background: #fff;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 40px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.08);
+}
+.nav-left span {
+  font-weight: 600;
+  font-size: 18px;
+  color: #4A5AFE;
+}
+.nav-menu a {
+  margin: 0 14px;
+  text-decoration: none;
+  color: #333;
+  font-weight: 500;
+}
+.nav-menu a.active {
+  color: #4A5AFE;
+  font-weight: 700;
+}
+.nav-user {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-user img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+}
+
+/* role badge */
+.user-role-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  color: white;
+}
+.user-role-badge.admin { background: #4A5AFE; }
+.user-role-badge.member { background: #888; }
+
+/* logout */
+.logout-btn {
+  padding: 6px 14px;
+  background: #ff4a4a;
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+}
+.logout-btn:hover { background:#e63939; }
+
+/* ===== PAGE LAYOUT ===== */
+.layout {
+  width: 100%;
+  height: calc(100vh - 64px);
+}
+.sidebar-item {
+  padding: 12px 24px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #666;
+  text-decoration: none;
+  font-weight: 500;
+  font-size: 14px;
+  cursor: pointer;
+}
+.sidebar-item.active {
+  background:#e7e9ff;
+  color:#4A5AFE;
+  border-right: 3px solid #4A5AFE;
+}
+
+.main-content {
+  width: 100%;
+  padding: 30px 40px;
+  overflow-y: auto;
+}
+.page-title {
+  font-size: 28px;
+  font-weight: 700;
+  margin-bottom: 30px;
+  color:#1a1a1a;
+}
+
+/* ===== CLASS INFO CARD ===== */
+.class-info-card {
+  background:#fff;
+  border-radius:12px;
+  padding:24px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);
+  margin-bottom:30px;
+  position:relative;
+}
+.class-edit-btn {
+  position:absolute;
+  top:24px;
+  right:24px;
+  background:#e7e9ff;
+  color:#4A5AFE;
+  border:none;
+  padding:8px 16px;
+  border-radius:6px;
+  font-size:13px;
+  font-weight:600;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.class-edit-btn:hover { background:#4A5AFE; color:white; }
+
+.class-title {
+  font-size:20px;
+  font-weight:700;
+  margin-bottom:8px;
+}
+.class-subtitle {
+  font-size:14px;
+  color:#666;
+  margin-bottom:20px;
+}
+
+.class-details {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+.detail-item h4 {
+  font-size:13px;
+  color:#888;
+  margin-bottom:6px;
+}
+.detail-item p {
+  font-size:15px;
+  font-weight:600;
+}
+
+/* ===== STUDENT LIST SECTION ===== */
+.student-section {
+  background:#fff;
+  border-radius:12px;
+  padding:24px;
+  box-shadow:0 2px 10px rgba(0,0,0,.06);
+}
+.section-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:20px;
+}
+.section-title {
+  font-size:18px;
+  font-weight:700;
+}
+.student-count { color:#666; }
+
+.search-box {
+  margin-bottom:20px;
+  position:relative;
+}
+.search-box input {
+  width:100%;
+  padding:10px 40px 10px 16px;
+  border:1px solid #e0e0e0;
+  border-radius:8px;
+  font-size:14px;
+}
+.search-box input:focus {
+  border-color:#4A5AFE;
+}
+
+/* Add student button */
+.add-member-btn {
+  background:#4A5AFE;
+  color:white;
+  border:none;
+  padding:10px 20px;
+  border-radius:8px;
+  font-weight:600;
+  cursor:pointer;
+}
+.add-member-btn:hover { background:#3a4aee; }
+
+/* Student list */
+.student-list {
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+  background:#f0f0f0;
+  border-radius:8px;
+  overflow:hidden;
+}
+.student-item {
+  background:#fff;
+  padding:16px 20px;
+  display:flex;
+  align-items:center;
+  gap:16px;
+}
+.student-avatar {
+  width:42px;
+  height:42px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  font-weight:600;
+  font-size:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.student-info { flex:1; }
+.student-name { font-size:15px; font-weight:600; }
+.student-id { font-size:13px; color:#888; }
+.student-email { font-size:12px; color:#999; }
+
+/* student actions */
+.student-actions {
+  display:flex;
+  gap:8px;
+  opacity:0;
+  transition:opacity .15s;
+}
+.student-item:hover .student-actions { opacity:1; }
+
+.btn-edit {
+  background:#e7e9ff;
+  color:#4A5AFE;
+  border:none;
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.btn-edit:hover { background:#4A5AFE; color:white; }
+
+.btn-delete {
+  background:#ffe7e7;
+  color:#ff4a4a;
+  border:none;
+  padding:6px 12px;
+  border-radius:6px;
+  cursor:pointer;
+}
+.btn-delete:hover { background:#ff4a4a; color:white; }
+
+/* ===== POPUP OVERLAYS (GLOBAL) ===== */
+.popup-overlay {
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  background:rgba(0,0,0,.45);
+  z-index:1200;
+  pointer-events:none;
+}
+.popup-overlay.active {
+  display:flex;
+  pointer-events:auto;
+}
+
+/* Base popup card */
+.popup-content {
+  background:#fff;
+  border-radius:12px;
+  box-shadow:0 30px 60px rgba(0,0,0,.25);
+  overflow:hidden;
+}
+
+/* Popup header */
+.popup-header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:22px 26px;
+  border-bottom:1px solid #eef0f6;
+}
+.popup-title { font-size:20px; font-weight:700; }
+.btn-close {
+  background:none;
+  border:none;
+  font-size:22px;
+  cursor:pointer;
+  width:36px; height:36px;
+  border-radius:6px;
+  color:#666;
+}
+.btn-close:hover { background:#f2f4fb; color:#333; }
+
+/* Popup body */
+.modal-body {
+  padding:20px 26px;
+  display:grid;
+  gap:14px;
+}
+
+/* Inputs */
+.form-label {
+  font-size:13px;
+  color:#444;
+}
+.form-input {
+  width:100%;
+  padding:12px 14px;
+  border:1px solid #e6e9f2;
+  border-radius:10px;
+  font-size:14px;
+}
+.form-input:focus {
+  border-color:#4A5AFE;
+  box-shadow:0 4px 18px rgba(74,90,254,0.12);
+}
+
+/* Footer */
+.modal-footer {
+  display:flex;
+  gap:12px;
+  padding:18px 26px 26px;
+}
+.btn-primary {
+  background:#4A5AFE;
+  color:white;
+  border:none;
+  padding:12px 36px;
+  border-radius:10px;
+  font-weight:700;
+  cursor:pointer;
+}
+.btn-secondary {
+  background:#f0f2f5;
+  color:#333;
+  border:none;
+  padding:10px 18px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+</style>
+</head>
+<body>
+
+<!-- ===== HEADER NAVBAR ===== -->
+<header class="navbar">
+  <div class="nav-left"><span>ET-E16 Connect</span></div>
+
+  <nav class="nav-menu">
+    <a href="/home.html">Thông báo</a>
+    <a href="/qna.html">Hỏi - Đáp</a>
+    <a href="/assignments.html">Việc cần làm</a>
+    <a href="/members.html" class="active">Thành viên</a>
+  </nav>
+
+  <div class="nav-user">
+    <span id="userName">Loading...</span>
+    <span id="userRole" class="user-role-badge" style="display:none;"></span>
+    <img id="userAvatar" src="https://i.imgur.com/9QqR6VD.png" alt="User">
+    <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+  </div>
+</header>
+
+<!-- ===== PAGE LAYOUT ===== -->
+
+  <main class="main-content">
+    <h1 class="page-title">Thông tin chi tiết lớp học</h1>
+
+    <!-- ===== CLASS INFO CARD ===== -->
+    <div class="class-info-card">
+      <button class="class-edit-btn" onclick="openClassEditPopup()">
+        ✏️ Chỉnh sửa
+      </button>
+
+      <h2 class="class-title" id="className">CTTT TTS & KT Đa phương tiện 01 K70</h2>
+      <p class="class-subtitle" id="classSystem">Hệ: Chương trình tiên tiến</p>
+
+      <div class="class-details">
+        <div class="detail-item">
+          <h4>Lớp trưởng</h4>
+          <p id="classPresident">Nguyễn Văn A</p>
+        </div>
+        <div class="detail-item">
+          <h4>Bí thư</h4>
+          <p id="classSecretary">Trần Thị B</p>
+        </div>
+        <div class="detail-item">
+          <h4>GV Quản lý lớp</h4>
+          <p id="classTeacher">Lê Văn C</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STUDENT LIST SECTION ===== -->
+    <div class="student-section">
+
+      <div class="section-header">
+        <h2 class="section-title">
+          Danh sách Sinh viên <span class="student-count" id="studentCount">(0)</span>
+        </h2>
+        <button class="add-member-btn" onclick="openAddPopup()">➕ Thêm sinh viên mới</button>
+      </div>
+
+      <div class="search-box">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Tìm kiếm sinh viên..."
+          onkeyup="searchStudents()"
+        >
+      </div>
+
+      <div class="student-list" id="studentList"></div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== POPUP: CHI TIẾT SINH VIÊN ===== -->
+<div class="popup-overlay" id="detailPopup">
+  <div class="popup-content" style="width:520px;max-width:96%">
+    <div class="popup-header">
+      <h3 class="popup-title">Chi tiết sinh viên</h3>
+      <button class="btn-close" onclick="closeDetailPopup()">×</button>
+    </div>
+
+    <div class="modal-body">
+
+      <div style="text-align:center">
+        <div
+          id="detailAvatar"
+          style="
+            width:100px;height:100px;border-radius:50%;
+            background:#fff;
+            display:flex;align-items:center;justify-content:center;
+            font-size:42px;font-weight:700;color:#667eea;
+            box-shadow:0 8px 20px rgba(0,0,0,0.08)
+          "
+        >
+          A
+        </div>
+      </div>
+
+      <h2 id="detailName" style="text-align:center;margin-top:6px">
+        NGUYỄN TRẦN ĐỨC ANH
+      </h2>
+
+      <p id="detailEmailHeader" style="text-align:center;color:#666">
+        Email: example@sis.hust.edu.vn
+      </p>
+
+      <div style="background:#fff;padding:10px 0">
+        <div style="display:grid;gap:10px">
+          <div style="display:flex;justify-content:space-between">
+            <strong>Mã sinh viên:</strong>
+            <span id="detailId">202514559</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between">
+            <strong>Khoa/Viện:</strong>
+            <span>Trường Điện - Điện tử</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between">
+            <strong>Hệ:</strong>
+            <span>Chương trình tiên tiến - K70</span>
+          </div>
+
+          <div style="display:flex;justify-content:space-between">
+            <strong>Lớp:</strong>
+            <span>CTTT TTS &amp; KT đa phương tiện 01-K70</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="modal-footer" style="justify-content:flex-end">
+  <button class="btn-primary" onclick="promptChangePassword()">🔑 Đổi mật khẩu</button>
+</div>
+
+  </div>
+</div>
+
+<!-- ===== POPUP: CHỈNH SỬA THÔNG TIN LỚP ===== -->
+<div class="popup-overlay" id="classEditPopup">
+  <div class="popup-content" style="width:540px;max-width:96%">
+    <div class="popup-header">
+      <h3 class="popup-title">Chỉnh sửa thông tin lớp học</h3>
+      <button class="btn-close" onclick="closeClassEditPopup()">×</button>
+    </div>
+
+    <form id="classEditForm" onsubmit="saveClassInfo(event)">
+      <div class="modal-body">
+
+        <label class="form-label">Tên lớp học <span style="color:#e53935">*</span></label>
+        <input class="form-input" type="text" id="editClassName" required>
+
+        <label class="form-label">Hệ đào tạo <span style="color:#e53935">*</span></label>
+        <input class="form-input" type="text" id="editClassSystem" required>
+
+        <label class="form-label">Lớp trưởng <span style="color:#e53935">*</span></label>
+        <input class="form-input" type="text" id="editClassPresident" required>
+
+        <label class="form-label">Bí thư <span style="color:#e53935">*</span></label>
+        <input class="form-input" type="text" id="editClassSecretary" required>
+
+        <label class="form-label">Giáo viên quản lý lớp <span style="color:#e53935">*</span></label>
+        <input class="form-input" type="text" id="editClassTeacher" required>
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary" type="submit">Lưu thay đổi</button>
+        <button class="btn-secondary" type="button" onclick="closeClassEditPopup()">Hủy</button>
+      </div>
+    </form>
+
+  </div>
+</div>
+
+<!-- ===== POPUP: THÊM / SỬA SINH VIÊN ===== -->
+<div class="popup-overlay" id="studentPopup">
+  <div class="popup-content modal-student" style="width:640px;max-width:96%">
+
+    <div class="popup-header">
+      <h3 class="popup-title" id="popupTitle">Thêm sinh viên mới</h3>
+      <button class="btn-close" onclick="closePopup()">×</button>
+    </div>
+
+    <form id="studentForm" onsubmit="saveStudent(event)">
+
+      <div class="modal-body">
+
+        <label class="form-label">
+          Họ và tên <span class="required" style="color:#e53935">*</span>
+        </label>
+        <input 
+          type="text"
+          id="studentName"
+          class="form-input"
+          placeholder="Nhập họ và tên"
+          required
+        >
+
+        <label class="form-label">
+          Mã sinh viên <span class="required" style="color:#e53935">*</span>
+        </label>
+        <input 
+          type="text"
+          id="studentId"
+          class="form-input"
+          placeholder="Nhập mã sinh viên"
+          required
+        >
+
+        <label class="form-label">
+          Email HUST <span class="required" style="color:#e53935">*</span>
+        </label>
+        <input 
+          type="email"
+          id="studentEmail"
+          class="form-input"
+          placeholder="example@sis.hust.edu.vn"
+          required
+        >
+
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-primary" type="submit">Lưu</button>
+        <button class="btn-secondary" type="button" onclick="closePopup()">Hủy</button>
+      </div>
+
+    </form>
+
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   1. GLOBAL STATE
+   ============================================================ */
+let currentUser = null;     // user info trả về từ server
+let students = [];          // danh sách sinh viên
+let currentDisplayedStudents = []; // Danh sách đang hiển thị
+let editingIndex = null;    // index khi chỉnh sửa SV
+let currentDetailIndex = null;
+
+let classInfo = {
+  name: "Kỹ thuật phần mềm - SE101",
+  system: "Chương trình tiên tiến",
+  president: "Nguyễn Văn A",
+  secretary: "Trần Thị B",
+  teacher: "Lê Văn C"
+};
+
+
+/* ============================================================
+   2. LOAD USER INFO + ROLE UI CONTROL
+   ============================================================ */
+async function loadUserInfo() {
+  const nameEl = document.getElementById("userName");
+  const roleEl = document.getElementById("userRole");
+  const avatarEl = document.getElementById("userAvatar");
+
+  try {
+    const res = await fetch("/api/current-user", { cache: "no-store" });
+
+    if (res.status === 401) {
+      window.location.href = "/";
+      return;
+    }
+    if (!res.ok) throw new Error("fetch failed");
+
+    currentUser = await res.json();
+
+    nameEl.textContent = currentUser.name || "Không rõ";
+    if (currentUser.avatar) avatarEl.src = currentUser.avatar;
+
+    roleEl.style.display = "inline-block";
+    roleEl.className = "user-role-badge";
+    if (currentUser.role === "admin") {
+      roleEl.classList.add("admin");
+      roleEl.textContent = "ADMIN";
+    } else {
+      roleEl.classList.add("member");
+      roleEl.textContent = "MEMBER";
+    }
+
+    applyRoleUI();
+  } catch (err) {
+    console.error(err);
+    nameEl.textContent = "Khách";
+    roleEl.style.display = "inline-block";
+    roleEl.className = "user-role-badge member";
+    roleEl.textContent = "GUEST";
+    applyRoleUI();
+  }
+}
+
+/* Hiển thị/ẩn control theo role */
+function applyRoleUI() {
+  const isAdmin = currentUser && currentUser.role === "admin";
+
+  // Hide admin controls
+  document.querySelectorAll(".add-member-btn, .class-edit-btn").forEach(el => {
+    el.style.display = isAdmin ? "" : "none";
+  });
+
+  // Student actions sẽ được kiểm tra khi renderStudents()
+}
+
+
+/* ============================================================
+   3. LOAD / SAVE CLASS + STUDENTS
+   ============================================================ */
+async function loadStudentsFromServer(){
+  try {
+    const res = await fetch('/api/students', { cache:'no-store', credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Không tải được danh sách sinh viên');
+    const list = await res.json();
+    // normalize property names to match renderStudents usage (name,id,email)
+    students = list.map(s => ({ name: s.name, id: s.mssv, email: s.email }));
+    saveToLocalStorage(); // optional, keep local snapshot
+    renderStudents();
+  } catch (e) {
+    console.error('loadStudentsFromServer', e);
+    alert('Không thể tải danh sách sinh viên từ server. Kiểm tra kết nối.');
+  }
+}
+
+function saveToLocalStorage() {
+  localStorage.setItem("students", JSON.stringify(students));
+}
+
+
+/* ============================================================
+   4. RENDER UI
+   ============================================================ */
+function updateClassDisplay() {
+  document.getElementById("className").textContent = classInfo.name;
+  document.getElementById("classSystem").textContent = "Hệ: " + classInfo.system;
+  document.getElementById("classPresident").textContent = classInfo.president;
+  document.getElementById("classSecretary").textContent = classInfo.secretary;
+  document.getElementById("classTeacher").textContent = classInfo.teacher;
+}
+
+function getInitials(name) {
+  const parts = name.trim().split(" ");
+  return parts[parts.length - 1].charAt(0).toUpperCase();
+}
+
+function renderStudents(list = students) {
+  // Sort và lưu vào biến global
+  currentDisplayedStudents = list.slice().sort((a, b) => {
+    const key = s => (s.name || '').trim().split(/\s+/).pop();
+    const ka = key(a).toLowerCase();
+    const kb = key(b).toLowerCase();
+    const cmp = ka.localeCompare(kb, 'vi', { sensitivity: 'base' });
+    return cmp !== 0 ? cmp : ((a.name||'').localeCompare(b.name||'', 'vi', { sensitivity: 'base' }));
+  });
+
+  const container = document.getElementById("studentList");
+  const counter = document.getElementById("studentCount");
+
+  counter.textContent = `(${currentDisplayedStudents.length})`;
+  container.innerHTML = "";
+
+  if (!currentDisplayedStudents.length) {
+    container.innerHTML = '<div style="padding:40px;text-align:center;color:#888">Không có sinh viên nào</div>';
+    return;
+  }
+
+  const isAdmin = currentUser && currentUser.role === "admin";
+
+  currentDisplayedStudents.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.className = "student-item";
+    row.style.cursor = "pointer";
+
+    const adminControls = isAdmin
+      ? `
+      <div class="student-actions">
+        <button class="btn-edit" onclick="event.stopPropagation(); editStudentByData(${i})">✏️ Sửa</button>
+        <button class="btn-delete" onclick="event.stopPropagation(); deleteStudentByData(${i})">🗑️ Xóa</button>
+      </div>`
+      : '<div style="width:130px"></div>';
+
+    row.innerHTML = `
+      <div class="student-avatar">${getInitials(s.name)}</div>
+      <div class="student-info">
+        <div class="student-name">${s.name}</div>
+        <div class="student-id">${s.id}</div>
+        <div class="student-email">${s.email}</div>
+      </div>
+      ${adminControls}
+    `;
+
+    row.addEventListener("click", () => viewStudentDetail(i));
+    container.appendChild(row);
+  });
+}
+
+
+
+/* ============================================================
+   5. SEARCH
+   ============================================================ */
+function searchStudents() {
+  const term = document.getElementById("searchInput").value.toLowerCase();
+  const filtered = students.filter(s =>
+    s.name.toLowerCase().includes(term) ||
+    s.id.includes(term) ||
+    s.email.toLowerCase().includes(term)
+  );
+  renderStudents(filtered);
+}
+
+
+/* ============================================================
+   6. ADD / EDIT STUDENT POPUP
+   ============================================================ */
+function openAddPopup() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Chỉ ADMIN mới có quyền thêm sinh viên.");
+    return;
+  }
+  editingIndex = null;
+  document.getElementById("popupTitle").textContent = "Thêm sinh viên mới";
+  document.getElementById("studentForm").reset();
+  document.getElementById("studentPopup").classList.add("active");
+}
+
+function editStudent(index) {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Chỉ ADMIN mới có quyền chỉnh sửa sinh viên.");
+    return;
+  }
+  editingIndex = index;
+  const s = students[index];
+
+  document.getElementById("popupTitle").textContent = "Chỉnh sửa sinh viên";
+  document.getElementById("studentName").value = s.name;
+  document.getElementById("studentId").value = s.id;
+  document.getElementById("studentEmail").value = s.email;
+
+  document.getElementById("studentPopup").classList.add("active");
+}
+
+function closePopup() {
+  document.getElementById("studentPopup").classList.remove("active");
+  document.getElementById("studentForm").reset();
+  editingIndex = null;
+}
+
+async function saveStudent(e) {
+  e.preventDefault();
+  if (!currentUser || currentUser.role !== "admin") return alert("Bạn không có quyền thực hiện hành động này.");
+
+  const name = document.getElementById("studentName").value.trim();
+  const id = document.getElementById("studentId").value.trim(); // mssv
+  const email = document.getElementById("studentEmail").value.trim();
+
+  if (!name || !id || !email) return alert("Vui lòng điền đầy đủ thông tin!");
+
+  const payload = { name, mssv: id, email };
+
+  try {
+    if (editingIndex !== null) {
+      // editingIndex stores mssv for server side when loaded in view; find current student's mssv
+      const oldMssv = students[editingIndex]?.id;
+      const res = await fetch(`/api/students/${encodeURIComponent(oldMssv)}`, {
+        method: 'PUT',
+        headers: {'Content-Type':'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify({ name, email, oldEmail: students[editingIndex]?.email })
+      });
+      if (!res.ok) throw new Error(await res.text());
+      await loadStudentsFromServer();
+      closePopup();
+      return;
+    } else {
+      const res = await fetch('/api/students', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        credentials: 'same-origin',
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) {
+        const txt = await res.text();
+        throw new Error(txt || 'Tạo sinh viên thất bại');
+      }
+      await loadStudentsFromServer();
+      closePopup();
+    }
+  } catch (err) {
+    console.error('saveStudent', err);
+    alert('Lưu thất bại: ' + (err.message || err));
+  }
+}
+
+
+/* ============================================================
+   7. DELETE STUDENT
+   ============================================================ */
+async function deleteStudent(index) {
+  if (!currentUser || currentUser.role !== "admin") return alert("Chỉ ADMIN mới được xóa sinh viên.");
+  if (!confirm(`Bạn có chắc muốn xóa sinh viên "${students[index].name}"?`)) return;
+
+  const mssv = students[index].id;
+  try {
+    const res = await fetch(`/api/students/${encodeURIComponent(mssv)}`, {
+      method: 'DELETE',
+      credentials: 'same-origin'
+    });
+    if (!res.ok) throw new Error(await res.text());
+    await loadStudentsFromServer();
+  } catch (e) {
+    console.error('deleteStudent', e);
+    alert('Xóa thất bại: ' + (e.message||e));
+  }
+}
+
+// prompt admin to change password for student account
+async function promptChangePassword() {
+  if (!currentUser || currentUser.role !== "admin") return alert("Chỉ ADMIN mới được đổi mật khẩu.");
+  const idx = currentDetailIndex;
+  if (idx == null) return alert('Không có sinh viên đang chọn.');
+  const s = currentDisplayedStudents[idx]; // Dùng mảng đã sort
+  const newPw = prompt(`Đổi mật khẩu cho ${s.name} (${s.email}). Mật khẩu mặc định sẽ là MSSV nếu muốn đặt lại, nhập mật khẩu mới:`, s.id);
+  if (!newPw) return;
+  try {
+    const res = await fetch(`/api/accounts/${encodeURIComponent(s.email)}/password`, {
+      method: 'PUT',
+      headers: {'Content-Type':'application/json'},
+      credentials: 'same-origin',
+      body: JSON.stringify({ password: newPw })
+    });
+    if (!res.ok) throw new Error(await res.text());
+    alert('Đổi mật khẩu thành công.');
+    closeDetailPopup();
+  } catch (e) {
+    console.error('change password', e);
+    alert('Đổi mật khẩu thất bại: ' + (e.message||e));
+  }
+}
+
+
+/* ============================================================
+   8. STUDENT DETAIL POPUP
+   ============================================================ */
+function viewStudentDetail(index) {
+  currentDetailIndex = index;
+  const s = currentDisplayedStudents[index]; // Dùng mảng đã sort
+
+  document.getElementById("detailAvatar").textContent = getInitials(s.name);
+  document.getElementById("detailName").textContent = s.name.toUpperCase();
+  document.getElementById("detailEmailHeader").textContent = `Email: ${s.email}`;
+  document.getElementById("detailId").textContent = s.id;
+
+  document.getElementById("detailPopup").classList.add("active");
+}
+
+function editStudentByData(displayIndex) {
+  const s = currentDisplayedStudents[displayIndex];
+  const originalIndex = students.findIndex(st => st.id === s.id && st.email === s.email);
+  if (originalIndex !== -1) editStudent(originalIndex);
+}
+
+
+function deleteStudentByData(displayIndex) {
+  const s = currentDisplayedStudents[displayIndex];
+  const originalIndex = students.findIndex(st => st.id === s.id && st.email === s.email);
+  if (originalIndex !== -1) deleteStudent(originalIndex);
+}
+
+function closeDetailPopup() {
+  currentDetailIndex = null;
+  document.getElementById("detailPopup").classList.remove("active");
+}
+
+function editFromDetail() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Chỉ ADMIN mới được chỉnh sửa.");
+    return;
+  }
+  closeDetailPopup();
+  setTimeout(() => editStudent(currentDetailIndex), 150);
+}
+
+function deleteFromDetail() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Chỉ ADMIN mới được xóa.");
+    return;
+  }
+  closeDetailPopup();
+  setTimeout(() => deleteStudent(currentDetailIndex), 150);
+}
+
+
+/* ============================================================
+   9. CLASS EDIT POPUP
+   ============================================================ */
+function openClassEditPopup() {
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Chỉ ADMIN mới được chỉnh sửa thông tin lớp.");
+    return;
+  }
+
+  document.getElementById("editClassName").value = classInfo.name;
+  document.getElementById("editClassSystem").value = classInfo.system;
+  document.getElementById("editClassPresident").value = classInfo.president;
+  document.getElementById("editClassSecretary").value = classInfo.secretary;
+  document.getElementById("editClassTeacher").value = classInfo.teacher;
+
+  document.getElementById("classEditPopup").classList.add("active");
+}
+
+function closeClassEditPopup() {
+  document.getElementById("classEditPopup").classList.remove("active");
+}
+
+function saveClassInfo(e) {
+  e.preventDefault();
+
+  if (!currentUser || currentUser.role !== "admin") {
+    alert("Bạn không có quyền chỉnh sửa lớp.");
+    return;
+  }
+
+  classInfo.name = document.getElementById("editClassName").value.trim();
+  classInfo.system = document.getElementById("editClassSystem").value.trim();
+  classInfo.president = document.getElementById("editClassPresident").value.trim();
+  classInfo.secretary = document.getElementById("editClassSecretary").value.trim();
+  classInfo.teacher = document.getElementById("editClassTeacher").value.trim();
+
+  localStorage.setItem("classInfo", JSON.stringify(classInfo));
+  updateClassDisplay();
+  closeClassEditPopup();
+}
+
+
+/* ============================================================
+   10. CLICK OUTSIDE POPUP + ESC TO CLOSE
+   ============================================================ */
+document.addEventListener("click", e => {
+  document.querySelectorAll(".popup-overlay.active").forEach(ov => {
+    if (e.target === ov) ov.classList.remove("active");
+  });
+});
+
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    document.querySelectorAll(".popup-overlay.active")
+      .forEach(ov => ov.classList.remove("active"));
+  }
+});
+
+
+/* ============================================================
+   11. INIT
+   ============================================================ */
+document.addEventListener("DOMContentLoaded", async () => {
+  await loadUserInfo();
+  await loadStudentsFromServer();
+});
+
+/* ============================================================
+   12. LOGOUT
+   ============================================================ */
+function logout() {
+  fetch("/logout", { method: "POST" }).finally(() => (window.location.href = "/"));
+}
+</script>
+
+<script>
+/* Cleaned: fetch class info from server and submit edits to server.
+   Place this once, before </body>. */
+async function fetchClassInfo() {
+  try {
+    const res = await fetch('/api/class', { credentials: 'same-origin' });
+    if (!res.ok) throw new Error('Không lấy được thông tin lớp');
+    const data = await res.json();
+    document.getElementById('className').textContent = data.name || '';
+    document.getElementById('classSystem').textContent = 'Hệ: ' + (data.system || '');
+    document.getElementById('classPresident').textContent = data.president || '';
+    document.getElementById('classSecretary').textContent = data.secretary || '';
+    document.getElementById('classTeacher').textContent = data.teacher || '';
+    // keep local copy
+    window.classInfo = data;
+  } catch (e) {
+    console.warn('fetchClassInfo', e);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', fetchClassInfo);
+
+/* Use existing popup form with ids:
+   editClassName, editClassSystem, editClassPresident, editClassSecretary, editClassTeacher
+   form id: classEditForm
+*/
+async function submitClassEditForm(e) {
+  e && e.preventDefault();
+
+  // use page-level currentUser (set by loadUserInfo), not window.currentUser
+  if (!currentUser || currentUser.role !== 'admin') {
+    return alert('Bạn không có quyền chỉnh sửa thông tin lớp.');
+  }
+
+  const payload = {
+    name: document.getElementById('editClassName').value.trim(),
+    system: document.getElementById('editClassSystem').value.trim(),
+    president: document.getElementById('editClassPresident').value.trim(),
+    secretary: document.getElementById('editClassSecretary').value.trim(),
+    teacher: document.getElementById('editClassTeacher').value.trim()
+  };
+
+  try {
+    const res = await fetch('/api/class', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(payload)
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.message || 'Lỗi khi cập nhật');
+
+    const info = body.classInfo || payload;
+    document.getElementById('className').textContent = info.name || '';
+    document.getElementById('classSystem').textContent = 'Hệ: ' + (info.system || '');
+    document.getElementById('classPresident').textContent = info.president || '';
+    document.getElementById('classSecretary').textContent = info.secretary || '';
+    document.getElementById('classTeacher').textContent = info.teacher || '';
+    document.getElementById('classEditPopup').classList.remove('active');
+    alert('Cập nhật thành công');
+  } catch (err) {
+    alert('Lỗi: ' + (err.message || err));
+  }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  const form = document.getElementById('classEditForm');
+  if (form) form.addEventListener('submit', submitClassEditForm);
+});
+</script>
+<script src="/chatbot.js"></script>
+
+</body>
+</html>
+
+

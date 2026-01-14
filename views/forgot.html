@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Quên mật khẩu</title>
+
+  <!-- Google Font (tùy chọn) -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <main class="bg">
+    <div class="card">
+      <h1 class="card-title">Quên mật khẩu</h1>
+      <p class="card-sub">Vui lòng nhập thông tin của bạn.</p>
+
+      <form method="POST" class="form" id="form">
+        <label class="label">Họ và tên
+          <input name="tsv" class="input" type="text" placeholder="Nhập họ và tên của bạn" id="tsv" required>
+        </label>
+
+        <label class="label">Mã số sinh viên
+          <input name="msv" class="input" type="text" placeholder="Nhập mã số sinh viên của bạn" id="msv" required>
+        </label>
+
+        <label class="label">Gmail HUST
+          <input name="mailsv" class="input" type="text" placeholder="Nhập gmail trường của bạn" id="mailsv" required>
+        </label>
+
+        <button class="btn" type="submit">Gửi yêu cầu</button>
+      </form>
+
+    </div>
+  </main>
+  <script src="/forgot.js"></script>
+</body>
+</html>

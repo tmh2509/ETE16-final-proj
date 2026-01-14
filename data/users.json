@@ -1,0 +1,12 @@
+[
+  {
+    "email": "admin@example.com",
+    "name": "Admin",
+    "role": "admin"
+  },
+  {
+    "email": "member@example.com",
+    "name": "Member",
+    "role": "member"
+  }
+]

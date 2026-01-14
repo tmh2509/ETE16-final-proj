@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng nhập</title>
+  
+  <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+  
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+  <div class="main-container">
+    
+    <div class="form-side">
+      <form method="POST" id="login">
+        <h1>Đăng nhập</h1>
+        <p class="subtitle">Sử dụng tài khoản sinh viên HUST</p>
+        
+        <div class="input-wrapper">
+          <input name="username" type="text" placeholder="Tên người dùng / Email" required id="username">
+        </div>
+
+        <div class="input-wrapper password-wrapper">
+          <input id="password" name="pass" type="password" placeholder="Mật khẩu" required>
+          
+          <div class="eye-btn" onclick="togglePass()" style="z-index: 999;">
+            <i id="eye-icon-img" class='bx bx-hide'></i>
+          </div>
+        </div>
+
+        <a href="/forgot.html" class="forgot-pass">Quên mật khẩu?</a>
+        
+        <button type="submit" class="submit-btn">Đăng nhập</button>
+        
+        <div id="msg" class="login-msg"></div>
+      </form>
+    </div>
+
+    <div class="info-side">
+      <div class="info-content">
+        <h1>Chào bạn!</h1>
+        <p>Nhập thông tin tài khoản của bạn để truy cập vào hệ thống lớp học E16Connect.</p>
+        <div class="glass-decoration">HUST</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script src="/login.js"></script>
+  
+  <script>
+    function togglePass() {
+      // 1. Lấy thẻ input mật khẩu
+      var x = document.getElementById("password");
+      // 2. Lấy thẻ icon hình con mắt
+      var icon = document.getElementById("eye-icon-img");
+      
+      // 3. Kiểm tra và đổi loại
+      if (x.type === "password") {
+        x.type = "text"; // Hiện mật khẩu
+        
+        // Đổi hình icon sang mở mắt
+        icon.classList.remove('bx-hide');
+        icon.classList.add('bx-show');
+        icon.style.color = "#4A5AFE"; // Đổi màu xanh
+      } else {
+        x.type = "password"; // Ẩn mật khẩu
+        
+        // Đổi hình icon sang đóng mắt
+        icon.classList.remove('bx-show');
+        icon.classList.add('bx-hide');
+        icon.style.color = "#888"; // Đổi về màu xám
+      }
+    }
+  </script>
+  <body class="login-page-body">
+</body>
+</html>

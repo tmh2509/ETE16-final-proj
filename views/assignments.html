@@ -1,0 +1,966 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Bài tập — Nhắc nhở</title>
+<style>
+/* NAVBAR (consistent) */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial;background:#f5f7fa;color:#111}
+a{color:inherit;text-decoration:none}
+
+/* Navbar */
+.navbar{width:100%;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:14px 40px;box-shadow:0 2px 10px rgba(0,0,0,.08);position:sticky;top:0;z-index:1000}
+.nav-left span{font-weight:700;font-size:18px;color:#4A5AFE}
+.nav-menu a{margin:0 14px;text-decoration:none;font-size:15px;color:#333;font-weight:500}
+.nav-menu a.active{color:#4A5AFE;font-weight:700}
+.nav-user{display:flex;align-items:center;gap:10px}
+.nav-user img{width:36px;height:36px;border-radius:50%;object-fit:cover}
+
+/* role badge */
+.user-role-badge{display:inline-block;padding:4px 10px;border-radius:12px;font-size:11px;font-weight:700;color:#fff}
+.user-role-badge.admin{background:#4A5AFE}
+.user-role-badge.member{background:#888}
+
+/* logout */
+.logout-btn{padding:6px 14px;background:#ff4a4a;color:#fff;border:none;border-radius:6px;cursor:pointer;font-weight:600}
+.logout-btn:hover{background:#e63b3b}
+
+/* PAGE LAYOUT & STYLE */
+.container{max-width:1100px;margin:28px auto;padding:20px}
+.header{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:18px}
+.h-title{font-size:20px;font-weight:800;color:#0b1432}
+.controls{display:flex;gap:12px;align-items:center}
+
+/* filter / search */
+.controls .filter, .controls .search {
+  background:#fff;padding:8px;border-radius:10px;border:1px solid rgba(11,16,50,0.04)
+}
+.controls button.primary{background:#4058ff;color:#fff;padding:10px 14px;border-radius:10px;border:none;cursor:pointer;font-weight:700}
+.controls button.primary[disabled]{opacity:.6;cursor:not-allowed}
+
+/* layout grid */
+.grid{display:grid;grid-template-columns:1fr 320px;gap:20px}
+@media(max-width:920px){.grid{grid-template-columns:1fr}}
+
+/* list cards */
+.list{display:flex;flex-direction:column;gap:12px}
+.card{background:#fff;border-radius:12px;padding:16px;box-shadow:0 8px 24px rgba(11,16,50,0.06);display:flex;gap:14px;align-items:flex-start}
+.badge{min-width:12px;height:12px;border-radius:3px;margin-right:8px}
+.card-left{flex:1}
+.title-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.task-title{font-weight:800;font-size:16px}
+.meta{color:#6b7280;font-size:13px;margin-top:8px}
+.countdown{font-weight:800}
+
+/* color levels */
+.level-red{background:linear-gradient(90deg,#fee2e2,#fef2f2);border-left:4px solid #ef4444}
+.level-orange{background:linear-gradient(90deg,#fff7ed,#fff9f0);border-left:4px solid #f97316}
+.level-yellow{background:linear-gradient(90deg,#fffbeb,#fffded);border-left:4px solid #f59e0b}
+.level-green{background:linear-gradient(90deg,#ecfdf5,#f7fff9);border-left:4px solid #16a34a}
+.level-gray{background:linear-gradient(90deg,#f3f4f6,#fbfbfb);border-left:4px solid #9ca3af}
+
+/* right column */
+.side{display:flex;flex-direction:column;gap:12px}
+.side .panel{background:#fff;padding:14px;border-radius:10px;box-shadow:0 8px 20px rgba(11,16,50,0.04)}
+.small{font-size:13px;color:#6b7280}
+.filter-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+
+/* footer-actions inside card */
+.card-actions{display:flex;gap:8px;margin-top:12px}
+.btn{padding:8px 12px;border-radius:10px;border:1px solid rgba(11,16,50,0.06);background:#fff;cursor:pointer;font-weight:700}
+.btn.ghost{background:transparent}
+.checkbox{display:flex;align-items:center;gap:8px;cursor:pointer}
+
+/* create modal */
+.modal{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(6,6,6,0.45);z-index:3000;padding:20px}
+.modal.active{display:flex}
+.modal .box{width:820px;max-width:100%;background:#fff;padding:18px;border-radius:12px;box-shadow:0 30px 80px rgba(11,16,50,0.25)}
+.form-row{display:flex;gap:12px}
+.form-group{display:flex;flex-direction:column;margin-bottom:12px}
+label{font-weight:700;font-size:13px;color:#0b142b;margin-bottom:6px}
+.input, textarea, input[type=datetime-local]{padding:10px;border-radius:8px;border:1px solid rgba(11,16,50,0.06);background:#fff}
+textarea{min-height:120px;resize:vertical}
+.row-right{display:flex;gap:8px;justify-content:flex-end}
+
+/* small helper */
+.hint{font-size:13px;color:#6b7280}
+.empty{padding:40px;text-align:center;color:#6b7280;font-weight:700}
+
+/* overdue badge */
+.overdue{color:#ef4444;font-weight:800}
+
+/* focus */
+:focus{outline:3px solid rgba(64,88,255,0.14);outline-offset:2px}
+
+/* details table */
+.details-table{width:100%;border-collapse:collapse;margin-top:10px}
+.details-table th, .details-table td{padding:8px;border-bottom:1px solid #eef2ff;text-align:left}
+.details-yes{color:#16a34a;font-weight:800}
+.details-no{color:#ef4444;font-weight:700}
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+  <div class="nav-left"><span>ET-E16 Connect</span></div>
+
+  <nav class="nav-menu">
+    <a href="/home.html">Thông báo</a>
+    <a href="/qna.html">Hỏi - Đáp</a>
+    <a href="/assignments.html" class="active">Việc cần làm</a>
+    <a href="/members.html">Thành viên</a>
+  </nav>
+
+  <div class="nav-user">
+    <span id="userName">Loading...</span>
+    <span id="userRole" class="user-role-badge" style="display:none;"></span>
+    <img id="userAvatar" src="https://i.imgur.com/9QqR6VD.png" alt="User">
+    <button class="logout-btn" onclick="logout()">Đăng xuất</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="header">
+    <div>
+      <div class="h-title">Nhắc Bài Tập &amp; Công Việc</div>
+      <div class="small hint">Danh sách tự động hiện theo thời gian còn lại trước hạn. Tick khi hoàn thành.</div>
+    </div>
+
+    <div class="controls">
+      <select id="filterSelect" class="filter" aria-label="Bộ lọc">
+        <option value="all">Tất cả</option>
+        <option value="pending">Chưa hoàn thành</option>
+        <option value="done">Đã hoàn thành</option>
+        <option value="upcoming">Sắp bắt đầu</option>
+        <option value="overdue">Quá hạn</option>
+      </select>
+      <input id="searchInput" class="search" placeholder="Tìm theo tiêu đề..." aria-label="Tìm công việc">
+      <button id="btnCreate" class="primary" title="Tạo công việc mới">+ Tạo công việc</button>
+
+      <div class="nav-user" style="margin-left:8px">
+        <div id="userRoleSmall" class="user-role-badge" style="display:none;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid">
+    <section class="list" id="taskList" aria-live="polite"></section>
+
+    <aside class="side">
+      <div class="panel">
+        <div style="font-weight:800">Bộ lọc nhanh</div>
+        <div class="filter-list" role="list">
+          <button class="btn" data-quick="due-today">Trong 24 giờ</button>
+          <button class="btn" data-quick="due-3">Trong 3 ngày</button>
+          <button class="btn" data-quick="due-week">Trong 1 tuần</button>
+          <button class="btn" data-quick="upcoming">Sắp tới</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div style="font-weight:800">Trạng thái cá nhân</div>
+        <div class="small hint" id="personalSummary">Đang tải...</div>
+      </div>
+
+      <div class="panel">
+        <div style="font-weight:800">Ghi chú</div>
+        <div class="small hint">Màu hiển thị dựa trên thời gian còn lại trước deadline.<br>Đỏ: ≤1 ngày · Cam: ≤3 ngày · Vàng: ≤1 tuần · Xanh: >1 tuần · Xám: chưa bắt đầu</div>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- CREATE / EDIT MODAL -->
+<div id="modal" class="modal" aria-hidden="true">
+  <div class="box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:18px;font-weight:800" id="modalTitle">Tạo công việc</div>
+      <button id="modalClose" aria-label="Đóng">&times;</button>
+    </div>
+
+    <form id="form">
+      <div class="form-group">
+        <label for="title">Tiêu đề</label>
+        <input id="title" class="input" required placeholder="Ví dụ: Nộp báo cáo lab 3">
+      </div>
+
+      <div class="form-group">
+        <label for="desc">Mô tả (tuỳ chọn)</label>
+        <textarea id="desc" placeholder="Chi tiết yêu cầu"></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group" style="flex:1">
+          <label for="start">Bắt đầu (start)</label>
+          <input id="start" type="datetime-local">
+        </div>
+        <div class="form-group" style="flex:1">
+          <label for="deadline">Hạn nộp (deadline)</label>
+          <input id="deadline" type="datetime-local" required>
+        </div>
+      </div>
+
+      <div class="row-right">
+        <button type="button" class="btn" id="cancelBtn">Hủy</button>
+        <button type="submit" class="btn primary" id="saveBtn">Lưu</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- CONFIRM COMPLETE MODAL -->
+<div id="confirmCompleteModal" class="modal" aria-hidden="true">
+  <div class="box" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:18px;font-weight:800">Xác nhận hoàn thành</div>
+      <button onclick="closeConfirmComplete()" aria-label="Đóng">×</button>
+    </div>
+    <div class="small hint" id="confirmCompleteText">Bạn có chắc chắn đã hoàn thành công việc này?</div>
+    <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px">
+      <button class="btn" onclick="closeConfirmComplete()">Huỷ</button>
+      <button class="btn primary" id="confirmCompleteBtn">Xác nhận</button>
+    </div>
+  </div>
+</div>
+
+<!-- DETAILS MODAL -->
+<div id="detailsModal" class="modal" aria-hidden="true">
+  <div class="box" role="dialog" aria-modal="true">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <div style="font-size:18px;font-weight:800" id="detailsTitle">Chi tiết</div>
+      <button onclick="closeDetailsModal()" aria-label="Đóng">×</button>
+    </div>
+    <div id="detailsBody">
+      <div class="small hint" id="detailsLoading">Đang tải...</div>
+      <div id="detailsContent" style="display:none">
+        <div id="detailsSummary" style="font-weight:800;margin-bottom:8px"></div>
+        <table class="details-table" id="detailsTable"><thead><tr><th>Người dùng</th><th>Trạng thái</th></tr></thead><tbody></tbody></table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Config */
+const API_ASSIGNMENTS = '/api/assignments';
+const API_CURRENT_USER = '/api/current-user';
+const API_STATUS = '/api/assignments/status';           // per-user
+const API_STATUS_ALL = '/api/assignments/status-all';  // optional (server may not have it)
+const REFRESH_MS = 30*1000;
+
+/* State */
+let assignments = [];
+let user = null;
+const completionPrefix = 'assignments_done::';
+let pendingConfirm = null; // { id, checked }
+let activeQuickFilter = null;
+
+/* DOM helpers */
+const $ = id => document.getElementById(id);
+const taskList = $('taskList');
+const filterSelect = $('filterSelect');
+const searchInput = $('searchInput');
+const btnCreate = $('btnCreate');
+const personalSummary = $('personalSummary');
+
+/* Init */
+document.addEventListener('DOMContentLoaded', async () => {
+  await loadUser();
+  await loadAssignments();
+
+  // default filter: 'pending' (Chưa hoàn thành)
+  try { filterSelect.value = 'pending'; } catch(e){}
+
+  // merge server completion state (non-blocking), include credentials so session cookie is sent
+  (async ()=>{
+    try {
+      const res = await fetch(API_STATUS, { cache:'no-store', credentials: 'same-origin' });
+      if (res.ok) {
+        const serverStatus = await res.json();
+        const set = loadCompletedSet();
+        Object.keys(serverStatus || {}).forEach(id => { if (serverStatus[id]) set.add(String(id)); });
+        saveCompletedSet(set);
+        console.log('[assignments] merged server completion state');
+      } else {
+        console.warn('[assignments] no server status, code=', res.status);
+      }
+    }catch(e){ console.warn('Không load status server', e); }
+  })();
+
+  bindUI();
+  renderAll();
+  setInterval(updateCountdowns, REFRESH_MS);
+});
+
+/* Load user */
+async function loadUser(){
+  try {
+    const res = await fetch('/api/current-user', { cache: 'no-store' });
+    if (res.status === 401) { window.location.href = '/'; return; }
+    currentUser = await res.json();
+    user = currentUser;
+  } catch (e) { 
+    console.error('loadUser', e); 
+    currentUser = null; 
+  }
+
+  // Update name
+  if (document.getElementById('userName')) {
+    document.getElementById('userName').textContent = currentUser?.name || 'Khách';
+  }
+  if (document.getElementById('currentUserName')) {
+    document.getElementById('currentUserName').textContent = currentUser?.name || 'Bạn';
+  }
+  
+  // Update avatar (ƯU TIÊN từ server)
+  const avatarEl = document.getElementById('userAvatar');
+  if (avatarEl && currentUser) {
+    if (currentUser.avatar) {
+      // Avatar từ server
+      avatarEl.src = currentUser.avatar + '?t=' + Date.now();
+    } else {
+      // Fallback về default
+      avatarEl.src = 'https://i.imgur.com/9QqR6VD.png';
+    }
+  }
+  
+  // Update avatar in create post box (for QnA)
+  const currentUserAvatar = document.getElementById('currentUserAvatar');
+  if (currentUserAvatar) {
+    if (currentUser && currentUser.avatar) {
+      currentUserAvatar.style.backgroundImage = `url(${currentUser.avatar}?t=${Date.now()})`;
+      currentUserAvatar.style.backgroundSize = 'cover';
+      currentUserAvatar.style.backgroundPosition = 'center';
+      currentUserAvatar.textContent = '';
+    } else {
+      currentUserAvatar.style.backgroundImage = '';
+      currentUserAvatar.textContent = getInitials(currentUser?.name || 'U');
+    }
+  }
+  
+  // Update role badge
+  if (document.getElementById('userRole')) {
+    const roleEl = document.getElementById('userRole');
+    roleEl.style.display = 'inline-block';
+    roleEl.className = 'user-role-badge ' + 
+      ((currentUser?.role==='admin')?'admin':'member');
+    roleEl.textContent = currentUser?.role==='admin' ? 'ADMIN' : 'MEMBER';
+  }
+}
+
+/* Load assignments */
+async function loadAssignments(){
+  try {
+    const res = await fetch(API_ASSIGNMENTS, { cache: 'no-store', credentials: 'same-origin' });
+    if (!res.ok) throw new Error('fetch failed ' + res.status);
+    assignments = await res.json();
+    assignments.forEach(a=>{ if(!a.createdAt) a.createdAt = new Date().toISOString(); });
+  } catch(e){
+    console.error('loadAssignments', e);
+    assignments = [];
+  }
+}
+
+(async function loadServerStatus() {
+  try {
+    const res = await fetch(API_STATUS, { cache: 'no-store', credentials: 'same-origin' });
+    if (res.ok) {
+      const serverStatus = await res.json();
+      const set = loadCompletedSet();
+      Object.keys(serverStatus || {}).forEach(id => {
+        if (serverStatus[id]) set.add(String(id));
+      });
+      saveCompletedSet(set);
+      console.log('[assignments] merged server status', Object.keys(serverStatus||{}).length);
+    } else {
+      console.warn('Không lấy được trạng thái assignments từ server:', res.status);
+    }
+  } catch (e) {
+    console.warn('Lỗi khi tải trạng thái assignments từ server:', e);
+  }
+})();
+
+
+/* Time helpers */
+function now(){ return new Date(); }
+function parseISO(s){ return s ? new Date(s) : null; }
+function msToHuman(ms){
+  if (ms < 0) return 'đã quá hạn';
+  const sec = Math.floor(ms/1000);
+  if (sec < 60) return sec + 's';
+  const m = Math.floor(sec/60); if (m < 60) return m + 'm';
+  const h = Math.floor(m/60); if (h < 24) return h + 'h';
+  const d = Math.floor(h/24); if (d < 7) return d + ' ngày';
+  const w = Math.floor(d/7); return w + ' tuần';
+}
+
+/* compute level: IMPORTANT: start date check first */
+function computeLevel(item){
+  const start = parseISO(item.start || item.createdAt);
+  const dl = parseISO(item.deadline);
+  const n = now();
+  if (!dl) return { cls:'level-gray', label:'Không hạn', priority:99 };
+  if (start && start > n) return { cls:'level-gray', label:'Sắp bắt đầu', priority:50 }; // sắp bắt đầu -> xám
+  const diff = dl - n;
+  if (diff < 0) return { cls:'level-red', label:'Quá hạn', priority:0 };
+  const day = 24*3600*1000;
+  if (diff <= day) return { cls:'level-red', label:'≤ 1 ngày', priority:1 };
+  if (diff <= 3*day) return { cls:'level-orange', label:'≤ 3 ngày', priority:2 };
+  if (diff <= 7*day) return { cls:'level-yellow', label:'≤ 1 tuần', priority:3 };
+  return { cls:'level-green', label:'> 1 tuần', priority:4 };
+}
+
+/* completion storage */
+function completionKey(){ if (!user || !user.email) return null; return completionPrefix + user.email; }
+function loadCompletedSet(){ const k = completionKey(); if (!k) return new Set(); try { const raw = localStorage.getItem(k); if(!raw) return new Set(); return new Set(JSON.parse(raw)); } catch(e){ return new Set(); } }
+function saveCompletedSet(s){ const k = completionKey(); if (!k) return; try { localStorage.setItem(k, JSON.stringify(Array.from(s))); } catch(e){} }
+
+/* Render all tasks */
+function renderAll(){
+  const q = (searchInput.value || '').trim().toLowerCase();
+  const filter = filterSelect.value;
+  const nowt = now();
+
+  // split upcoming vs active
+  const upcoming = [], active = [];
+  assignments.forEach(it=>{
+    const start = parseISO(it.start);
+    if (start && start > nowt) upcoming.push(it); else active.push(it);
+  });
+  active.sort((a,b)=> (parseISO(a.deadline)||Infinity) - (parseISO(b.deadline)||Infinity));
+  upcoming.sort((a,b)=> (parseISO(a.start)||0) - (parseISO(b.start)||0));
+  let list = active.concat(upcoming);
+
+  // filter & search
+  const completed = loadCompletedSet();
+
+  list = list.filter(it=>{
+    if (q && !(it.title||'').toLowerCase().includes(q)) return false;
+    const start = parseISO(it.start);
+    const dl = parseISO(it.deadline);
+
+    // NEW: hide completed unless filter === 'all' or filter === 'done'
+    const isDone = completed.has(String(it.id));
+    if (filter !== 'all' && filter !== 'done' && isDone) return false;
+
+    if (filter === 'pending' && isDone) return false;
+    if (filter === 'done' && !isDone) return false;
+    if (filter === 'upcoming' && !(start && start > nowt)) return false;
+    if (filter === 'overdue' && !(dl && dl < nowt)) return false;
+    return true;
+  });
+
+  taskList.innerHTML = '';
+  if (!list.length){ taskList.innerHTML = '<div class="empty">Không có công việc phù hợp</div>'; updatePersonalSummary(); return; }
+
+  list.forEach(it=>{
+    const level = computeLevel(it);
+    const start = parseISO(it.start);
+    const dl = parseISO(it.deadline);
+    const delta = dl ? dl - nowt : null;
+    const human = delta !== null ? msToHuman(delta) : '—';
+
+    const card = document.createElement('div'); card.className = 'card ' + level.cls;
+    // left indicator
+    const left = document.createElement('div'); left.style.display='flex'; left.style.alignItems='flex-start';
+    const flag = document.createElement('div'); flag.className='badge';
+    flag.style.background = (level.cls==='level-red'? '#ef4444' : level.cls==='level-orange' ? '#f97316' : level.cls==='level-yellow' ? '#f59e0b' : level.cls==='level-green' ? '#16a34a' : '#9ca3af');
+    left.appendChild(flag);
+
+    // main
+    const main = document.createElement('div'); main.className='card-left';
+    const titleRow = document.createElement('div'); titleRow.className='title-row';
+    const title = document.createElement('div'); title.className='task-title'; title.textContent = it.title || '(Không tiêu đề)';
+    const rightMeta = document.createElement('div'); rightMeta.style.textAlign='right';
+    const countdown = document.createElement('div'); countdown.className='countdown';
+    if (start && start > nowt) countdown.textContent = 'Bắt đầu: ' + start.toLocaleString();
+    else if (dl && dl < nowt) countdown.innerHTML = '<span class="overdue">Quá hạn</span>';
+    else countdown.textContent = (delta !== null ? human + ' còn lại' : '');
+    rightMeta.appendChild(countdown);
+    titleRow.appendChild(title); titleRow.appendChild(rightMeta);
+
+    const desc = document.createElement('div'); desc.className='meta'; desc.textContent = it.content || '';
+    // always show both start and deadline if available
+    const info = document.createElement('div'); info.className='meta';
+    info.innerHTML = `<div>Hạn: ${dl ? dl.toLocaleString() : '—'} ${start ? ' · Bắt đầu: '+start.toLocaleString() : ''}</div>`;
+
+    const actions = document.createElement('div'); actions.className='card-actions';
+    const chkWrap = document.createElement('label'); chkWrap.className='checkbox';
+    const chk = document.createElement('input'); chk.type='checkbox'; chk.checked = loadCompletedSet().has(String(it.id));
+    // clicking checkbox -> confirmation modal
+    chk.onclick = (e)=>{ 
+  e.preventDefault(); 
+  const currentStatus = loadCompletedSet().has(String(it.id));
+  openConfirmComplete(it.id, !currentStatus); 
+};
+
+    const chkLabel = document.createElement('div'); chkLabel.textContent = 'Đã hoàn thành';
+    chkWrap.appendChild(chk); chkWrap.appendChild(chkLabel);
+    actions.appendChild(chkWrap);
+
+    // details button
+    const detailsBtn = document.createElement('button'); detailsBtn.className='btn'; detailsBtn.textContent='Chi tiết';
+    detailsBtn.onclick = ()=> openDetailsModal(it.id, it.title);
+    actions.appendChild(detailsBtn);
+
+    // owner/admin controls: edit allowed for owner or admin
+    const isOwner = user && user.email && it.ownerEmail && (user.email === it.ownerEmail);
+    const isAdmin = user && user.role === 'admin';
+    if (isOwner || isAdmin){
+      // edit allowed for owner OR admin
+      const editBtn = document.createElement('button'); editBtn.className='btn'; editBtn.textContent='Sửa';
+      editBtn.onclick = ()=> openEdit(it);
+      actions.appendChild(editBtn);
+
+      const delBtn = document.createElement('button'); delBtn.className='btn'; delBtn.style.color='#ef4444'; delBtn.textContent='Xóa';
+      delBtn.onclick = ()=> deleteAssignment(it.id);
+      actions.appendChild(delBtn);
+    }
+
+    main.appendChild(titleRow);
+    if (it.content) main.appendChild(desc);
+    main.appendChild(info);
+    main.appendChild(actions);
+
+    card.appendChild(left);
+    card.appendChild(main);
+    card.dataset.id = it.id;
+    taskList.appendChild(card);
+  });
+
+  updatePersonalSummary();
+}
+
+/* open confirm complete modal */
+function openConfirmComplete(id, checked){
+  pendingConfirm = { id: String(id), checked: !!checked };
+  
+  // SỬA: nếu checked = true nghĩa là đang muốn ĐÁNH DẤU hoàn thành
+  // nếu checked = false nghĩa là đang muốn BỎ ĐÁNH DẤU
+  $('confirmCompleteText').textContent = checked 
+    ? 'Bạn có chắc chắn đã hoàn thành công việc này?' 
+    : 'Bạn có chắc chắn muốn bỏ dấu hoàn thành?';
+  
+  $('confirmCompleteBtn').onclick = ()=> confirmCompleteAction();
+  $('confirmCompleteModal').classList.add('active'); 
+  $('confirmCompleteModal').setAttribute('aria-hidden','false');
+}
+function closeConfirmComplete(){ 
+  pendingConfirm = null; 
+  $('confirmCompleteModal').classList.remove('active'); 
+  $('confirmCompleteModal').setAttribute('aria-hidden','true'); 
+}
+/* perform confirm complete */
+async function confirmCompleteAction(){
+  if (!pendingConfirm) return closeConfirmComplete();
+  const { id, checked } = pendingConfirm;
+  const set = loadCompletedSet();
+  if (checked) set.add(String(id)); else set.delete(String(id));
+  saveCompletedSet(set);
+
+  // sync with server (best-effort) -- include credentials to send session cookie
+  try {
+    console.log('[assignments] sync complete ->', id, checked);
+    await fetch(`/api/assignments/${id}/complete`, {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      credentials: 'same-origin',
+      body: JSON.stringify({ completed: checked })
+    });
+  } catch(e){ console.warn('Không sync complete lên server', e); }
+
+  // close modal and re-render
+  closeConfirmComplete();
+  renderAll();
+}
+
+async function openDetailsModal(assignmentId, title){
+  $('detailsTitle').textContent = `Chi tiết: ${title || ''}`;
+  $('detailsLoading').style.display = 'block';
+  $('detailsContent').style.display = 'none';
+  $('detailsTable').querySelector('tbody').innerHTML = '';
+  $('detailsModal').classList.add('active'); $('detailsModal').setAttribute('aria-hidden','false');
+
+  // Call the correct endpoint: /api/assignments/:id/status
+  try {
+    const res = await fetch(`/api/assignments/${assignmentId}/status`, { 
+      cache:'no-store', 
+      credentials: 'same-origin' 
+    });
+    
+    if (!res.ok) throw new Error('Server error: ' + res.status);
+    
+    const data = await res.json(); // { assignmentId: "...", users: [...] }
+    
+    if (!data.users || !Array.isArray(data.users)) {
+      throw new Error('Invalid response format');
+    }
+
+    // Render the details table
+    const tbody = $('detailsTable').querySelector('tbody');
+    tbody.innerHTML = '';
+    
+    let doneCount = 0;
+    const total = data.users.length;
+
+    data.users.forEach(userInfo => {
+      if (userInfo.completed) doneCount++;
+
+      const tr = document.createElement('tr');
+      
+      const namePart = `<b>${escapeHtml(userInfo.name || userInfo.email)}</b>`;
+      const emailPart = userInfo.name ? ` (${escapeHtml(userInfo.email)})` : '';
+      const roleBadge = userInfo.role === 'admin' 
+        ? ' <span style="background:#4A5AFE;color:#fff;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:700">ADMIN</span>'
+        : '';
+
+      const statusClass = userInfo.completed ? 'details-yes' : 'details-no';
+      const statusText = userInfo.completed ? '✓ Đã làm' : '✗ Chưa làm';
+
+      tr.innerHTML = `
+        <td>${namePart}${emailPart}${roleBadge}</td>
+        <td class="${statusClass}">${statusText}</td>
+      `;
+      
+      tbody.appendChild(tr);
+    });
+
+    const percentage = total > 0 ? Math.round((doneCount / total) * 100) : 0;
+    
+    $('detailsSummary').innerHTML = `
+      <div style="font-size:15px">
+        Đã hoàn thành: <span style="color:#16a34a;font-weight:800">${doneCount}</span> / ${total} 
+        (<span style="color:#4058ff;font-weight:800">${percentage}%</span>)
+      </div>
+    `;
+    
+    $('detailsLoading').style.display='none';
+    $('detailsContent').style.display='block';
+    
+  } catch(e){
+    console.error('Failed to load details:', e);
+    $('detailsLoading').textContent = 'Không lấy được dữ liệu chi tiết từ server: ' + (e.message || 'Unknown error');
+  }
+}
+
+/* render details when server returns full map */
+function renderDetailsFromAllStatus(assignmentId, allStatus){
+  // allStatus: { email1: { "13": true, ... }, email2: {...} }
+  const tbody = $('detailsTable').querySelector('tbody');
+  tbody.innerHTML = '';
+  let doneCount = 0, total = 0;
+  Object.keys(allStatus).forEach(email=>{
+    const userMap = allStatus[email] || {};
+    const did = !!userMap[String(assignmentId)];
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${escapeHtml(email)}</td><td class="${did ? 'details-yes':'details-no'}">${did? 'Đã làm' : 'Chưa làm'}</td>`;
+    tbody.appendChild(tr);
+    total++; if (did) doneCount++;
+  });
+  $('detailsSummary').textContent = `Đã hoàn thành: ${doneCount} / ${total}`;
+  $('detailsLoading').style.display='none';
+  $('detailsContent').style.display='block';
+}
+
+function closeDetailsModal(){ $('detailsModal').classList.remove('active'); $('detailsModal').setAttribute('aria-hidden','true'); }
+
+/* utilities */
+function escapeHtml(s){ if (!s) return ''; return String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'); }
+
+/* toggle complete direct (used rarely) */
+async function toggleComplete(id, checked){
+  // optimistic UI
+  const set = loadCompletedSet();
+  if (checked) set.add(String(id)); else set.delete(String(id));
+  saveCompletedSet(set);
+  renderAll();
+
+  // sync to server (send cookie)
+  try {
+    const res = await fetch(`${API_ASSIGNMENTS}/${id}/complete`, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ completed: !!checked })
+    });
+    if (!res.ok) {
+      const txt = await res.text().catch(()=>res.statusText);
+      console.warn('Complete API error', res.status, txt);
+      // rollback
+      const s2 = loadCompletedSet();
+      if (checked) s2.delete(String(id)); else s2.add(String(id));
+      saveCompletedSet(s2);
+      renderAll();
+      alert('Không lưu được trạng thái lên server: ' + (txt || res.status));
+      return;
+    }
+    const payload = await res.json().catch(()=>null);
+    console.log('Complete saved', payload);
+  } catch (err) {
+    console.error('Network error while syncing complete:', err);
+    // rollback
+    const s2 = loadCompletedSet();
+    if (checked) s2.delete(String(id)); else s2.add(String(id));
+    saveCompletedSet(s2);
+    renderAll();
+    alert('Lỗi mạng: không thể lưu trạng thái hoàn thành.');
+  }
+}
+/* update countdowns */
+function updateCountdowns(){
+  const nowt = now();
+  document.querySelectorAll('.card').forEach(card=>{
+    const id = card.dataset.id;
+    const it = assignments.find(a=>String(a.id)===String(id));
+    if (!it) return;
+    const dl = parseISO(it.deadline);
+    const start = parseISO(it.start);
+    const countdown = card.querySelector('.countdown');
+    if (!countdown) return;
+    if (start && start > nowt) countdown.textContent = 'Bắt đầu: ' + start.toLocaleString();
+    else if (dl && dl < nowt) countdown.innerHTML = '<span class="overdue">Quá hạn</span>';
+    else if (dl) countdown.textContent = msToHuman(dl - nowt) + ' còn lại';
+  });
+}
+
+/* UI bindings */
+/* UI bindings */
+function bindUI(){
+  filterSelect.addEventListener('change', ()=> {
+    activeQuickFilter = null; // reset quick filter khi đổi dropdown
+    updateQuickFilterButtons();
+    renderAll();
+  });
+  
+  searchInput.addEventListener('input', (()=>{ 
+    let t; 
+    return ()=>{ 
+      clearTimeout(t); 
+      t=setTimeout(()=> {
+        activeQuickFilter = null; // reset quick filter khi search
+        updateQuickFilterButtons();
+        renderAll();
+      }, 120); 
+    }; 
+  })());
+
+  // Quick filter buttons với toggle
+  document.querySelectorAll('[data-quick]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const mode = btn.dataset.quick;
+      
+      // Toggle: nếu đang active thì tắt, nếu chưa thì bật
+      if (activeQuickFilter === mode) {
+        // Tắt filter - quay về bình thường
+        activeQuickFilter = null;
+        filterSelect.value = 'pending';
+        searchInput.value = '';
+        renderAll();
+      } else {
+        // Bật filter mới
+        activeQuickFilter = mode;
+        
+        if (mode === 'due-today') { 
+          filterSelect.value='pending'; 
+          searchInput.value=''; 
+          renderAllFilteredByDays(1); 
+        }
+        else if (mode === 'due-3') { 
+          filterSelect.value='pending'; 
+          searchInput.value=''; 
+          renderAllFilteredByDays(3); 
+        }
+        else if (mode === 'due-week') { 
+          filterSelect.value='pending'; 
+          searchInput.value=''; 
+          renderAllFilteredByDays(7); 
+        }
+        else if (mode === 'upcoming') { 
+          filterSelect.value='upcoming'; 
+          searchInput.value=''; 
+          renderAll(); 
+        }
+      }
+      
+      updateQuickFilterButtons();
+    });
+  });
+
+  // modal control
+  const modal = $('modal'), modalClose = $('modalClose'), cancelBtn = $('cancelBtn'), form = $('form');
+  btnCreate.addEventListener('click', ()=> openCreate());
+  modalClose.addEventListener('click', ()=> closeModal());
+  cancelBtn.addEventListener('click', ()=> closeModal());
+  form.addEventListener('submit', onSave);
+}
+
+/* Update button states để hiển thị nút nào đang active */
+function updateQuickFilterButtons(){
+  document.querySelectorAll('[data-quick]').forEach(btn=>{
+    const mode = btn.dataset.quick;
+    if (activeQuickFilter === mode) {
+      btn.style.background = '#4058ff';
+      btn.style.color = '#fff';
+      btn.style.fontWeight = '700';
+    } else {
+      btn.style.background = '#fff';
+      btn.style.color = '#333';
+      btn.style.fontWeight = '700';
+    }
+  });
+}
+
+/* render filtered by days helper */
+function renderAllFilteredByDays(days){
+  const nowt = now();
+  const ms = days * 24*3600*1000;
+  const list = assignments.filter(it=>{
+    const dl = parseISO(it.deadline);
+    const start = parseISO(it.start);
+    if (!dl) return false;
+    if (start && start > nowt) return false;
+    const diff = dl - nowt;
+    return diff >= 0 && diff <= ms;
+  });
+  taskList.innerHTML = '';
+  if (!list.length){ taskList.innerHTML = '<div class="empty">Không có công việc trong khoảng này</div>'; return; }
+  const completed = loadCompletedSet();
+  list.sort((a,b)=> (parseISO(a.deadline)||0) - (parseISO(b.deadline)||0));
+  list.forEach(it=>{
+    const level = computeLevel(it);
+    const dl = parseISO(it.deadline);
+    const human = dl ? msToHuman(dl - now()) : '—';
+    const card = document.createElement('div'); card.className = 'card ' + level.cls;
+    const left = document.createElement('div'); left.style.display='flex'; left.style.alignItems='flex-start';
+    const flag = document.createElement('div'); flag.className='badge'; flag.style.background = (level.cls==='level-red'? '#ef4444' : level.cls==='level-orange' ? '#f97316' : level.cls==='level-yellow' ? '#f59e0b' : level.cls==='level-green' ? '#16a34a' : '#9ca3af');
+    left.appendChild(flag);
+    const main = document.createElement('div'); main.className='card-left';
+    const titleRow = document.createElement('div'); titleRow.className='title-row';
+    const title = document.createElement('div'); title.className='task-title'; title.textContent = it.title || '(Không tiêu đề)';
+    const right = document.createElement('div'); right.innerHTML = `<div class="countdown">${human} còn lại</div>`;
+    titleRow.appendChild(title); titleRow.appendChild(right);
+    main.appendChild(titleRow);
+    main.innerHTML += `<div class="meta">Hạn: ${dl?dl.toLocaleString():'—'} ${it.start ? ' · Bắt đầu: '+(parseISO(it.start)||'') : ''}</div>`;
+    const actions = document.createElement('div'); actions.className='card-actions';
+    const chk = document.createElement('input'); chk.type='checkbox'; chk.checked = completed.has(String(it.id)); chk.onclick = (e)=>{ e.preventDefault(); openConfirmComplete(it.id, !chk.checked); };
+    const lab = document.createElement('label'); lab.className='checkbox'; lab.appendChild(chk); lab.appendChild(document.createTextNode('Đã hoàn thành'));
+    actions.appendChild(lab);
+    main.appendChild(actions);
+    card.appendChild(left); card.appendChild(main);
+    taskList.appendChild(card);
+  });
+}
+
+/* modal control - create/edit */
+function openCreate(){ openModalFor(null); }
+function openEdit(item){ openModalFor(item); }
+function openModalFor(item){
+  const modal = $('modal'); modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+  $('modalTitle').textContent = item ? 'Chỉnh sửa công việc' : 'Tạo công việc';
+  $('title').value = item ? (item.title||'') : '';
+  $('desc').value = item ? (item.content||'') : '';
+  $('start').value = item && item.start ? toDateLocal(item.start) : '';
+  $('deadline').value = item && item.deadline ? toDateLocal(item.deadline) : '';
+  $('saveBtn').dataset.editId = item ? item.id : '';
+}
+function closeModal(){ const modal = $('modal'); modal.classList.remove('active'); modal.setAttribute('aria-hidden','true'); }
+
+/* iso -> datetime-local */
+function toDateLocal(iso){
+  const d = new Date(iso);
+  if (isNaN(d)) return '';
+  const pad = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+
+/* save (create/edit) */
+async function onSave(ev){
+  ev.preventDefault();
+  if (!user || user.role !== 'admin') return alert('Chỉ ADMIN mới được tạo công việc.');
+  const title = $('title').value.trim();
+  const desc = $('desc').value.trim();
+  const start = $('start').value ? new Date($('start').value).toISOString() : '';
+  const deadline = $('deadline').value ? new Date($('deadline').value).toISOString() : '';
+  if (!title) return alert('Tiêu đề không được bỏ trống.');
+  if (!deadline) return alert('Vui lòng chọn hạn nộp.');
+  if (start && new Date(start) > new Date(deadline)) return alert('Start phải trước deadline.');
+
+  const payload = { title, content: desc, start, deadline };
+  try {
+    const res = await fetch(API_ASSIGNMENTS, { method:'POST', credentials: 'same-origin', headers:{ 'Content-Type':'application/json' }, body: JSON.stringify(payload) });
+    if (!res.ok) { const txt = await res.text(); throw new Error(txt || 'Lỗi server'); }
+    await loadAssignments();
+    renderAll();
+    closeModal();
+  } catch(e){
+    console.error('save', e);
+    alert('Lưu thất bại: ' + (e.message||e));
+  }
+}
+
+
+
+/* delete */
+async function deleteAssignment(id){
+  if (!confirm('Xác nhận xóa công việc này?')) return;
+  try {
+    const res = await fetch(`${API_ASSIGNMENTS}/${id}`, { method:'DELETE', credentials: 'same-origin' });
+    if (res.ok) { await loadAssignments(); renderAll(); return; }
+    const txt = await res.text();
+    console.warn('delete failed', res.status, txt);
+    if (confirm('Xóa trên server thất bại hoặc không có endpoint. Xóa cục bộ thay thế?')) {
+      assignments = assignments.filter(a=>String(a.id)!==String(id));
+      renderAll();
+    }
+  } catch(e){
+    console.error(e);
+    if (confirm('Xóa gặp lỗi kết nối. Xóa cục bộ thay thế?')) {
+      assignments = assignments.filter(a=>String(a.id)!==String(id));
+      renderAll();
+    }
+  }
+}
+function updatePersonalSummary(){
+  const completed = loadCompletedSet();
+  const nowt = now();
+  
+  let total = 0;
+  let done = 0;
+  let pending = 0;
+  let overdue = 0;
+  
+  assignments.forEach(it=>{
+    const start = parseISO(it.start);
+    const dl = parseISO(it.deadline);
+    
+    // only count if started
+    if (start && start > nowt) return;
+    
+    total++;
+    
+    if (completed.has(String(it.id))) {
+      done++;
+    } else {
+      pending++;
+      if (dl && dl < nowt) overdue++;
+    }
+  });
+  
+  personalSummary.innerHTML = `
+    <div style="margin-bottom:4px"><b>Tổng:</b> ${total} công việc</div>
+    <div style="margin-bottom:4px"><b>Đã hoàn thành:</b> ${done}</div>
+    <div style="margin-bottom:4px"><b>Chưa hoàn thành:</b> ${pending}</div>
+    <div style="color:#ef4444;font-weight:700"><b>Quá hạn:</b> ${overdue}</div>
+  `;
+}
+
+/* logout */
+async function logout(){ try{ await fetch('/logout',{method:'POST', credentials: 'same-origin'}); }catch(e){} window.location.href='/'; }
+
+</script>
+<script src="/chatbot.js"></script>
+</body>
+</html>
